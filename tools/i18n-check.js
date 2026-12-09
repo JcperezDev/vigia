@@ -41,7 +41,18 @@ for (const file of ['app.js', 'index.html']) {
     literals.add((m[2] ?? m[4]).replace(/\\(['"\\])/g, '$1'));
   }
 }
+// Novedades: cada título y cada cambio de changelog.json, traducido (si no, sale en español con la app en otro idioma)
+const news = [];
+for (const v of JSON.parse(fs.readFileSync(path.join(www, 'changelog.json'), 'utf8').replace(/^\uFEFF/, ''))) {
+  if (v.title) news.push(v.title);
+  for (const it of v.items || []) if (it.text) news.push(it.text);
+}
 let fail = 0;
+for (const l of langs) {
+  const dn = JSON.parse(fs.readFileSync(path.join(www, 'i18n', `${l}.json`), 'utf8'));
+  const miss = news.filter((s) => !dn[s]);
+  if (miss.length) { fail += miss.length; console.log(`  ${l}: ${miss.length} textos de Novedades sin traducir (p. ej. ${JSON.stringify(miss[0].slice(0, 70))})`); }
+}
 for (const l of langs) {
   const I = load(l);
   const d = JSON.parse(fs.readFileSync(path.join(www, 'i18n', `${l}.json`), 'utf8'));

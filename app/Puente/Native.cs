@@ -117,17 +117,20 @@ static class Native
     /// Abre un programa como la persona del escritorio, sin los permisos de Puente. Devuelve el código de salida si
     /// <paramref name="waitMs"/> &gt; 0 y terminó a tiempo; -1 si quedó abierto; null si no se pudo abrir así.
     /// </summary>
+    /// <summary>Por qué falló el último RunAsShellUser (para el registro).</summary>
+    public static string LastShellError = "";
+
     public static int? RunAsShellUser(string exe, string args, string dir, uint waitMs = 0)
     {
         var t = ShellToken();
-        if (t == IntPtr.Zero) return null;
+        if (t == IntPtr.Zero) { LastShellError = $"sin escritorio: ventana {GetShellWindow()}, error {Marshal.GetLastWin32Error()}"; return null; }
         IntPtr dup = IntPtr.Zero;
         try
         {
-            if (!DuplicateTokenEx(t, TokenAll, IntPtr.Zero, 2 /*SecurityImpersonation*/, 1 /*TokenPrimary*/, out dup)) return null;
+            if (!DuplicateTokenEx(t, TokenAll, IntPtr.Zero, 2 /*SecurityImpersonation*/, 1 /*TokenPrimary*/, out dup)) { LastShellError = $"DuplicateTokenEx {Marshal.GetLastWin32Error()}"; return null; }
             var si = new StartupInfo { cb = Marshal.SizeOf<StartupInfo>() };
             var cmd = new StringBuilder($"\"{exe}\" {args}".TrimEnd());
-            if (!CreateProcessWithTokenW(dup, 0, exe, cmd, 0, IntPtr.Zero, dir, ref si, out var pi)) return null;
+            if (!CreateProcessWithTokenW(dup, 0, exe, cmd, 0, IntPtr.Zero, dir, ref si, out var pi)) { LastShellError = $"CreateProcessWithTokenW {Marshal.GetLastWin32Error()}"; return null; }
             try
             {
                 if (waitMs == 0) return -1;

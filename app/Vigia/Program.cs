@@ -1780,6 +1780,14 @@ sealed partial class MainForm : Form
                 case "supportReport":   // solo al pulsar «Copiar reporte»; no se envía a ningún sitio
                     Send("supportReport", new { text = await Task.Run(SupportReport.Build) });
                     break;
+                case "uninstallInfo":
+                    { var (uc, up) = Updates.UninstallInfo(); Send("uninstallInfo", new { can = uc, purge = up }); }
+                    break;
+                case "uninstall":   // Configuración › Desinstalar, ya confirmado en la pantalla
+                    var unErr = Updates.StartUninstall((bool?)msg["purge"] ?? false);
+                    if (unErr is null) { UiMessage.Note("desinstalar: abierto el instalador" + (((bool?)msg["purge"] ?? false) ? ", con los datos" : "")); _quitting = true; Close(); }
+                    else Send("uninstallDone", new { ok = false, message = unErr });
+                    break;
                 case "updateTimeout":   // la pantalla se cansó de esperar (90 s): solo se anota, no cambia nada
                     UiMessage.Note("actualizaciones: la pantalla esperó 90 s sin respuesta y soltó el botón");
                     break;

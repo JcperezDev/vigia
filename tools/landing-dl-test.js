@@ -43,7 +43,7 @@ const WANT = { es: ['Descarga iniciada', 'Más información', 'Ejecutar de todas
     check(await ev(`!document.getElementById('dl-toast')`), 'sin pulsar, no hay aviso');
     // --- el comando, la forma principal
     const CMD = 'powershell -c "irm https://vigiaos.vercel.app/install.ps1 | iex"';
-    const K = { es: ['Pega esto en una terminal', 'Instalar', 'O descarga el instalador'], en: ['Paste this in a terminal', 'Install', 'Or download the installer'], pt: ['Cole isto em um terminal', 'Instalar', 'Ou baixe o instalador'], fr: ['Collez ceci dans un terminal', 'Installer', 'Ou téléchargez'], de: ['Dies in ein Terminal einfügen', 'Installieren', 'Oder den Installer'] };
+    const K = { es: ['Pega esto en una terminal', 'Instalar', 'Descargar instalador'], en: ['Paste this in a terminal', 'Install', 'Download installer'], pt: ['Cole isto em um terminal', 'Instalar', 'Baixar instalador'], fr: ['Collez ceci dans un terminal', 'Installer', 'Télécharger l’installateur'], de: ['Dies in ein Terminal einfügen', 'Installieren', 'Installer herunterladen'] };
     check(fs.existsSync(path.join(site, 'install.ps1')) && await ev(`fetch('install.ps1').then((r) => r.text()).then((x) => x.includes('Vigia-Setup.exe') && x.includes('Get-FileHash'))`), 'install.ps1 se sirve desde la raíz de la web');
     check(await ev(`document.getElementById('install-cmd').textContent`) === CMD, 'el comando escrito es el de la web', CMD);
     check(await ev(`(() => { const c = document.getElementById('install-cmd'), e = document.querySelectorAll('a[href$="/Vigia-Setup.exe"]'); return e.length === 1 && e[0].classList.contains('dl-alt') && !!(c.compareDocumentPosition(e[0]) & Node.DOCUMENT_POSITION_FOLLOWING) && c.closest('.cta') === e[0].closest('.cta'); })()`), 'las dos formas juntas: primero el comando, después un solo enlace al .exe');
@@ -61,7 +61,7 @@ const WANT = { es: ['Descarga iniciada', 'Más información', 'Ejecutar de todas
     for (const [l, [k, nav, alt]] of Object.entries(K)) {
       await ev(`(() => { const s = document.getElementById('lang'); s.value = '${l}'; s.dispatchEvent(new Event('change')); })()`); await sleep(100);
       const v = await ev(`(() => ({ k: document.querySelector('.cmd-k').textContent, nav: document.querySelector('a.top-dl').textContent, alt: document.querySelector('a.dl-alt').textContent, how: document.querySelector('.cmd-how').textContent, see: document.querySelector('a.see-script').textContent, gh: document.querySelector('.cta a.gh:not(.dl-alt)').textContent.trim(), sf: document.querySelector('[data-i="sfCmd"]').textContent, cmd: document.getElementById('install-cmd').textContent }))()`);
-      check(v.k.startsWith(k) && v.nav === nav && v.alt.includes(alt) && v.how.includes('Terminal') && !/admin|powershell/i.test(v.how + v.k) && v.how.length <= 90 && v.gh === 'GitHub' && v.see.length > 5 && v.sf.includes('GitHub') && v.cmd === CMD, `comando en ${l}`, JSON.stringify(v).slice(0, 260));
+      check(v.k.startsWith(k) && v.nav === nav && v.alt.includes(alt) && !/Windows|bit/i.test(v.alt) && v.how.includes('Terminal') && !/admin|powershell/i.test(v.how + v.k) && v.how.length <= 90 && v.gh === 'GitHub' && v.see.length > 5 && v.sf.includes('GitHub') && v.cmd === CMD, `comando en ${l}`, JSON.stringify(v).slice(0, 260));
     }
     await ev(`(() => { const s = document.getElementById('lang'); s.value = 'es'; s.dispatchEvent(new Event('change')); })()`); await sleep(100);
     await ev(`window.__clip = ''; document.querySelector('.cmd-cp').click()`); await sleep(300);

@@ -375,6 +375,11 @@ dd { margin: 0; font: 500 14px "JBMono", monospace; font-variant-numeric: tabula
 .st-panel .chk { border-top: 1px solid var(--line); padding-top: 12px; }
 .st-panel .chk small { display: block; color: var(--fg-3); font-size: 12px; margin-top: 2px; }
 #st-lang { min-width: 180px; }
+.st-line-tight { padding-top: 2px; }
+.st-un { border-top: 1px solid var(--line); }
+#st-un-go { color: oklch(0.74 0.15 25); border-color: color-mix(in srgb, oklch(0.62 0.17 25) 55%, transparent); }
+#st-un-go:hover:not(:disabled) { background: oklch(0.58 0.17 25); border-color: oklch(0.58 0.17 25); color: #fff; }
+.ask .btn.danger { background: oklch(0.58 0.17 25); border-color: oklch(0.58 0.17 25); color: #fff; }
 .sub.bad { color: var(--hot); }
 .row.bk { grid-template-columns: 64px 1fr auto; align-items: center; }
 .row.bk > div { min-width: 0; }

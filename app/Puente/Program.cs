@@ -21,6 +21,7 @@ namespace Puente;
 ///   Puente.exe --check         dice qué versión hay instalada y cuál es la última
 ///   Puente.exe --rollback      vuelve a la versión anterior (si sigue intacta y no es insegura)
 ///   Puente.exe --uninstall     quita Vigia (tus ajustes y copias de seguridad se quedan)
+///   Puente.exe --uninstall --purge   quita Vigia y también sus datos: %LOCALAPPDATA%\Vigia y %ProgramData%\Vigia
 ///   Puente.exe --genkey / --sign / --manifest / --protect-key   solo para publicar versiones
 /// </summary>
 static partial class Program
@@ -43,7 +44,7 @@ static partial class Program
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
 
     static readonly HashSet<string> Commands = ["--render", "--genkey", "--sign", "--verify", "--check", "--zip-test", "--manifest",
-        "--protect-key", "--verify-manifest", "--acl-test", "--permisos", "--state", "--fetch-test", "--rollback", "--uninstall",
+        "--protect-key", "--verify-manifest", "--acl-test", "--permisos", "--restaurar-permisos", "--state", "--fetch-test", "--rollback", "--uninstall",
         "--finish-uninstall",
         "--key-check", "--sign-release", "--trusted-keys",
 #if PUENTE_TEST
@@ -52,7 +53,7 @@ static partial class Program
 #endif
     ];
     static readonly HashSet<string> Flags = ["--quiet", "--repair", "--offline", "--wait", "--elevated", "--yes", "--relaunched",
-        "--update", "--sin-datos"];   // --sin-datos: instalar sin ventana con los datos de uso apagados   // --update: lo que pasan Vigia nueva y las ya publicadas (= instalar/actualizar)
+        "--update", "--sin-datos", "--purge"];   // --purge: con --uninstall, borra también los datos de Vigia   // --sin-datos: instalar sin ventana con los datos de uso apagados   // --update: lo que pasan Vigia nueva y las ya publicadas (= instalar/actualizar)
     static readonly HashSet<string> TakesValue = ["--offline", "--wait"];
 
     /// <summary>Primer argumento que no se reconoce, o null. Los comandos llevan sus propios parámetros detrás.</summary>
@@ -97,6 +98,8 @@ static partial class Program
             Ui.Render(Path.Combine(d, "9-error-copiar.bmp"), "No se pudo terminar", "Algo falló en este PC. Vigia sigue como estaba. Los detalles están copiados: pégalos en un mensaje.", null, ["Reportar", "Copiar detalles", "Cerrar"]);
             Ui.Render(Path.Combine(d, "11-error-reportado.bmp"), "No se pudo terminar", "Algo falló en este PC. Vigia sigue como estaba. Los detalles quedaron en C:\\ProgramData\\Vigia\\registros\\puente.log. Se abrió GitHub con el error ya escrito: dale a «Create» para enviárnoslo.", null, ["Reportar", "Copiar detalles", "Cerrar"]);
             Ui.Render(Path.Combine(d, "12-permisos.bmp"), "No se pudo terminar", Sentence(AclRazon(@"unsafe-ancestor-acl C:\Program Files | allow BUILTIN\Usuarios")) + " Vigia sigue como estaba.", null, ["Cerrar", "Copiar detalles"]);
+            var (aq, ad) = PreguntaArriba(@"C:\", @"NT AUTHORITY\Authenticated Users");
+            Ui.Render(Path.Combine(d, "15-arreglar-permisos.bmp"), aq, ad, null, ["Arreglar y seguir", "Cancelar"]);
             Ui.Render(Path.Combine(d, "6-reintentando.bmp"), "Se cortó la conexión", "Reintentando en unos segundos.", 0.44, []);
             Ui.Render(Path.Combine(d, "7-corte.bmp"), "No se pudo terminar", CutText, null, ["Reintentar", "Cerrar"]);
             Ui.Render(Path.Combine(d, "8-quitada.bmp"), "Listo: Vigia quitada", "No quedó nada en Archivos de programa.", 1.0, []);
@@ -105,7 +108,7 @@ static partial class Program
             return 0;
         }
         var cli = args.FirstOrDefault() is "--genkey" or "--sign" or "--verify" or "--check" or "--zip-test" or "--manifest"
-            or "--protect-key" or "--verify-manifest" or "--acl-test" or "--permisos" or "--state" or "--key-check" or "--sign-release" or "--trusted-keys"
+            or "--protect-key" or "--verify-manifest" or "--acl-test" or "--permisos" or "--restaurar-permisos" or "--state" or "--key-check" or "--sign-release" or "--trusted-keys"
 #if PUENTE_TEST
             or "--as-user" or "--test-pending" or "--lock-hold" or "--ed25519-raw" or "--test-download" or "--test-latest-direct" or "--svc-test" or "--svc-test-delete" or "--lnk-test" or "--proc-test" or "--copy-test"
             or "--self-move-test" or "--report-test"
@@ -137,6 +140,7 @@ static partial class Program
                 case "--state": return PrintState();
                 case "--acl-test": return AclTest();
                 case "--permisos": return AclReport();
+                case "--restaurar-permisos": return RestaurarPermisos();
                 case "--zip-test": return ZipTest(args.Length > 1 ? args[1] : null);
                 case "--fetch-test": return await FetchTest(args[1]);
 #if PUENTE_TEST
@@ -230,7 +234,9 @@ static partial class Program
             // lo envía y nos llega a nosotros. «Copiar detalles» deja lo mismo en el portapapeles, sin abrir PowerShell ni buscar el log.
             for (var note = ""; Ui.Choose("No se pudo terminar", why + note, "Reportar", "Copiar detalles", "Cerrar") is var c && c != 2;)
                 note = c == 0
-                    ? (OpenReport(e) ? " Se abrió GitHub con el error ya escrito: dale a «Create» para enviárnoslo." : " No se pudo abrir el navegador. Copia los detalles y pégalos en github.com/JcperezDev/vigia/issues.")
+                    ? (OpenReport(e) ? " Se abrió GitHub con el error ya escrito: dale a «Create» para enviárnoslo."
+                        : Ui.Copy(Details(e)) ? " No se pudo abrir el navegador. Copié los detalles: pégalos en github.com/JcperezDev/vigia/issues."
+                        : " No se pudo abrir el navegador. Copia los detalles y pégalos en github.com/JcperezDev/vigia/issues.")
                     : Ui.Copy(Details(e)) ? " Los detalles están copiados: pégalos en un mensaje." : " No se pudieron copiar los detalles.";
             return 1;
         }
@@ -327,8 +333,7 @@ static partial class Program
         {
             if (!Native.IsAdmin) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); return true; }
             // con permisos, un navegador abierto desde aquí también los tendría: se abre como la persona del escritorio
-            var explorer = Native.Sys("explorer.exe");
-            return Native.RunAsShellUser(explorer, "\"" + url + "\"", Path.GetDirectoryName(explorer)!) is not null;
+            return OpenAsShellUser(url);
         }
         catch (Exception x) { Log("reportar: " + x.Message); return false; }
     }
@@ -336,14 +341,23 @@ static partial class Program
     static bool Try(Action a) { try { a(); return true; } catch { return false; } }
 
     /// <summary>Abre una página en el navegador de quien usa el escritorio, sin los permisos del instalador.</summary>
+    /// <summary>Con permisos, un navegador abierto desde aquí también los tendría: se abre como la persona del escritorio.
+    /// Si no se puede, queda en el registro por qué (en un PC del reporte «Reportar» no abría nada y no se sabía la causa).</summary>
+    static bool OpenAsShellUser(string url)
+    {
+        var explorer = Native.Sys("explorer.exe");
+        if (Native.RunAsShellUser(explorer, "\"" + url + "\"", Path.GetDirectoryName(explorer)!) is not null) return true;
+        Log("abrir " + url + ": no se pudo como la persona del escritorio (" + Native.LastShellError + ")");
+        return false;
+    }
+
     static bool OpenUrl(string url)
     {
         if (Layout.Test) return Environment.GetEnvironmentVariable("PUENTE_TEST_URL") is { } f && Try(() => File.AppendAllText(f, url + "\n"));
         try
         {
             if (!Native.IsAdmin) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); return true; }
-            var explorer = Native.Sys("explorer.exe");
-            return Native.RunAsShellUser(explorer, "\"" + url + "\"", Path.GetDirectoryName(explorer)!) is not null;
+            return OpenAsShellUser(url);
         }
         catch (Exception x) { Log("abrir " + url + ": " + x.Message); return false; }
     }

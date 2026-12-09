@@ -120,7 +120,7 @@ const vista = JSON.stringify([
     check(/datos de uso an[oó]nimos una vez al d[ií]a/i.test(faq), 'la ayuda nombra los datos de uso anónimos');
 
     // 9. el reporte de soporte sigue siendo a mano
-    check(await ev(`document.getElementById('view-settings').textContent.includes('Este reporte no se envía solo')`), 'el reporte de soporte sigue sin enviarse solo');
+    check(await ev(`document.getElementById('view-settings').textContent.includes('No se envía solo')`), 'el reporte de soporte sigue sin enviarse solo');
 
     check(errors.length === 0, 'sin errores de JavaScript', errors.join(' | ').slice(0, 300));
   } catch (e) {

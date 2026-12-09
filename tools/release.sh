@@ -105,7 +105,8 @@ if [ "$SKIP_BUILD" = 1 ] && [ "$MOCK" = 1 ]; then
   OUT="${VIGIA_RELEASE_OUT:-$OUT}"; P="${VIGIA_RELEASE_PUENTE:-$P}"
 fi
 ZIP="Vigia-$V-win-x64.zip"
-ASSETS=("$ZIP" "$ZIP.sig" Puente.exe Puente.exe.sig Vigia-Setup.exe Vigia-Setup.exe.sig vigia-manifest.json vigia-manifest.json.sig SHA256SUMS.txt)
+ASSETS=("$ZIP" "$ZIP.sig" Puente.exe Puente.exe.sig Vigia-Setup.exe Vigia-Setup.exe.sig vigia-manifest.json vigia-manifest.json.sig SHA256SUMS.txt novedades.json)
+# novedades.json (último): solo texto para la pantalla Novedades; no va en SHA256SUMS ni se firma, no instala nada
 CAND="$OUT/candidato.txt"   # lo escribe VIGIA_RELEASE_SIGN=fuera: commit compilado y huellas de lo que se firma fuera
 if [ "$SIGNED" = 1 ]; then
   [ -x "$P" ] || { echo "Falta $P: primero VIGIA_RELEASE_SIGN=fuera tools/release.sh."; exit 1; }
@@ -205,6 +206,8 @@ fi
 
 # ---------------------------------------------------------------- 6. comprobar en local
 echo "== 6. comprobar firmas y huellas"
+# lo nuevo de esta versión en cada idioma, de app/ (el mismo que el del candidato: se comprobó arriba)
+node tools/novedades-json.js app/Vigia/wwwroot "$V" "$OUT/novedades.json" >/dev/null
 # El espejo es para las 0.20.x: su instalador (Puente 1.4.0) solo entiende la firma de la clave A (una línea).
 # Una versión firmada con B copiada ahí pasa a ser su «última» y ya no pueden actualizar («la firma no coincide»).
 # Se comprueba el formato de las firmas, no una variable: publicar con B exige VIGIA_RELEASE_MIRROR= (vacía).

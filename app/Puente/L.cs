@@ -129,6 +129,10 @@ static class L
         "los permisos de la carpeta de Vigia no son los que deben ser: {0}.",
         // «Datos de uso» al instalar por primera vez
         "Datos de uso anónimos", "Vigia manda una vez al día qué pantallas usas y los errores que tenga, sin tus archivos, tu nombre ni el del PC. Lo puedes apagar aquí o cuando quieras en Configuración.", "Seguir", "No mandar datos", "Ver privacidad", "No pude guardar «No mandar datos» en la carpeta de Vigia.",
+        // «Desinstalar» de Configuración (--purge)
+        "¿Quitar Vigia y sus datos?", "Se borran también tus ajustes y las copias de seguridad de Vigia.",
+        // C:\ o Archivos de programa con permisos de más: «Arreglar y seguir»
+        "¿Arreglo los permisos de {0}?", "En este PC, «{0}» puede borrar o renombrar lo que hay en esa carpeta.", "Windows no viene así, y con eso se podrían cambiar los archivos de Vigia.", "Solo se le quita eso a esa carpeta; lo que hay dentro sigue igual y se guarda cómo estaba.", "Arreglar y seguir", "Ahí «{0}» puede borrar o renombrar lo que hay dentro, y con eso cambiar los archivos de Vigia.", "Abre otra vez el instalador y dale a «Arreglar y seguir»: solo le quita a esa carpeta el permiso de borrar y renombrar.", "no pude arreglar los permisos de {0}.", "Copié los detalles: pégalos en github.com/JcperezDev/vigia/issues.",
     ];
 
     static readonly Dictionary<string, Dictionary<string, string>> Dicts = new()
@@ -170,7 +174,10 @@ static class L
             "", "Try again.", "", "I couldn't read the permissions of Vigia's folder: {0}.",
             "", "It's usually the antivirus or a program with a file open.", "", "Close what you have open, restart the PC and try again.",
             "", "the permissions of Vigia's folder aren't what they should be: {0}.",
-            "", "Anonymous usage data", "", "Once a day Vigia sends which screens you use and any errors it hits, without your files, your name or your PC's name. You can turn it off here or anytime in Settings.", "", "Continue", "", "Don't send data", "", "See privacy", "", "I couldn't save «Don't send data» in Vigia's folder."),
+            "", "Anonymous usage data", "", "Once a day Vigia sends which screens you use and any errors it hits, without your files, your name or your PC's name. You can turn it off here or anytime in Settings.", "", "Continue", "", "Don't send data", "", "See privacy", "", "I couldn't save «Don't send data» in Vigia's folder.",
+            "", "Remove Vigia and its data?", "", "Your settings and Vigia's backups are deleted too.",
+            "", "Fix the permissions on {0}?", "", "On this PC, «{0}» can delete or rename what's in that folder.", "", "Windows doesn't come like that, and it would let someone change Vigia's files.", "", "Only that is removed, and only on that folder; what's inside stays the same and the old permissions are saved.", "", "Fix and continue", "", "There, «{0}» can delete or rename what's inside, and with that change Vigia's files.", "", "Open the installer again and choose «Fix and continue»: it only removes the delete and rename permission from that folder.", "", "couldn't fix the permissions on {0}.", "", "I copied the details: paste them at github.com/JcperezDev/vigia/issues."
+        ),
         ["pt"] = D(
             "", "Procurando atualizações…", "", "Vendo a última versão publicada.", "", "Baixando Vigia {0}", "", "Pronto: Vigia {0}",
             "", "A {0} ficou guardada caso queira voltar para ela.", "", "O Vigia está em dia", "", "Você tem a versão {0}, que é a mais recente.",
@@ -208,7 +215,10 @@ static class L
             "", "Tente de novo.", "", "não consegui ler as permissões da pasta do Vigia: {0}.",
             "", "Normalmente é o antivírus ou um programa com um arquivo aberto.", "", "Feche o que estiver aberto, reinicie o PC e tente de novo.",
             "", "as permissões da pasta do Vigia não são as que deveriam ser: {0}.",
-            "", "Dados de uso anônimos", "", "Uma vez por dia o Vigia envia quais telas você usa e os erros que tiver, sem seus arquivos, seu nome nem o do PC. Você pode desligar aqui ou quando quiser em Configurações.", "", "Continuar", "", "Não enviar dados", "", "Ver privacidade", "", "Não consegui salvar «Não enviar dados» na pasta do Vigia."),
+            "", "Dados de uso anônimos", "", "Uma vez por dia o Vigia envia quais telas você usa e os erros que tiver, sem seus arquivos, seu nome nem o do PC. Você pode desligar aqui ou quando quiser em Configurações.", "", "Continuar", "", "Não enviar dados", "", "Ver privacidade", "", "Não consegui salvar «Não enviar dados» na pasta do Vigia.",
+            "", "Remover o Vigia e os dados?", "", "Suas configurações e os backups do Vigia também são apagados.",
+            "", "Corrigir as permissões de {0}?", "", "Neste PC, «{0}» pode apagar ou renomear o que há nessa pasta.", "", "O Windows não vem assim, e com isso daria para trocar os arquivos do Vigia.", "", "Só isso é tirado, e só dessa pasta; o que há dentro continua igual e fica guardado como estava.", "", "Corrigir e continuar", "", "Ali, «{0}» pode apagar ou renomear o que há dentro e, com isso, trocar os arquivos do Vigia.", "", "Abra o instalador de novo e escolha «Corrigir e continuar»: ele só tira dessa pasta a permissão de apagar e renomear.", "", "não consegui corrigir as permissões de {0}.", "", "Copiei os detalhes: cole-os em github.com/JcperezDev/vigia/issues."
+        ),
         ["fr"] = D(
             "", "Recherche de mises à jour…", "", "On regarde la dernière version publiée.", "", "Téléchargement de Vigia {0}", "", "Terminé : Vigia {0}",
             "", "La {0} est gardée si tu veux y revenir.", "", "Vigia est à jour", "", "Tu as la version {0}, la plus récente.",
@@ -246,7 +256,10 @@ static class L
             "", "Réessaie.", "", "je n'ai pas pu lire les autorisations du dossier de Vigia : {0}.",
             "", "C'est souvent l'antivirus ou un programme avec un fichier ouvert.", "", "Ferme ce que tu as ouvert, redémarre le PC et réessaie.",
             "", "les autorisations du dossier de Vigia ne sont pas celles qu'il faut : {0}.",
-            "", "Données d'utilisation anonymes", "", "Une fois par jour, Vigia envoie les écrans que vous utilisez et les erreurs qu'il rencontre, sans vos fichiers, votre nom ni celui du PC. Vous pouvez le désactiver ici ou quand vous voulez dans Paramètres.", "", "Continuer", "", "Ne pas envoyer de données", "", "Voir la confidentialité", "", "Je n'ai pas pu enregistrer « Ne pas envoyer de données » dans le dossier de Vigia."),
+            "", "Données d'utilisation anonymes", "", "Une fois par jour, Vigia envoie les écrans que vous utilisez et les erreurs qu'il rencontre, sans vos fichiers, votre nom ni celui du PC. Vous pouvez le désactiver ici ou quand vous voulez dans Paramètres.", "", "Continuer", "", "Ne pas envoyer de données", "", "Voir la confidentialité", "", "Je n'ai pas pu enregistrer « Ne pas envoyer de données » dans le dossier de Vigia.",
+            "", "Supprimer Vigia et ses données ?", "", "Vos réglages et les sauvegardes de Vigia sont aussi supprimés.",
+            "", "Corriger les autorisations de {0} ?", "", "Sur ce PC, «{0}» peut supprimer ou renommer ce qu’il y a dans ce dossier.", "", "Windows n’est pas livré ainsi, et cela permettrait de modifier les fichiers de Vigia.", "", "Seul ce droit est retiré, et seulement sur ce dossier ; son contenu ne change pas et l’état d’avant est gardé.", "", "Corriger et continuer", "", "Là, «{0}» peut supprimer ou renommer ce qu’il contient, et ainsi modifier les fichiers de Vigia.", "", "Rouvrez l’installateur et choisissez «Corriger et continuer» : il retire seulement à ce dossier le droit de supprimer et de renommer.", "", "impossible de corriger les autorisations de {0}.", "", "J’ai copié les détails : collez-les sur github.com/JcperezDev/vigia/issues."
+        ),
         ["de"] = D(
             "", "Suche nach Updates…", "", "Prüfe die neueste veröffentlichte Version.", "", "Lade Vigia {0} herunter", "", "Fertig: Vigia {0}",
             "", "{0} bleibt gespeichert, falls du zurück willst.", "", "Vigia ist aktuell", "", "Du hast Version {0}, die neueste.",
@@ -284,6 +297,9 @@ static class L
             "", "Versuche es erneut.", "", "ich konnte die Berechtigungen des Vigia-Ordners nicht lesen: {0}.",
             "", "Meistens ist es der Virenschutz oder ein Programm mit einer offenen Datei.", "", "Schließe, was offen ist, starte den PC neu und versuche es erneut.",
             "", "die Berechtigungen des Vigia-Ordners sind nicht die richtigen: {0}.",
-            "", "Anonyme Nutzungsdaten", "", "Einmal am Tag schickt Vigia, welche Seiten du nutzt und welche Fehler auftreten, ohne deine Dateien, deinen Namen oder den des PCs. Du kannst es hier oder jederzeit in den Einstellungen ausschalten.", "", "Weiter", "", "Keine Daten senden", "", "Datenschutz ansehen", "", "Ich konnte «Keine Daten senden» nicht im Vigia-Ordner speichern."),
+            "", "Anonyme Nutzungsdaten", "", "Einmal am Tag schickt Vigia, welche Seiten du nutzt und welche Fehler auftreten, ohne deine Dateien, deinen Namen oder den des PCs. Du kannst es hier oder jederzeit in den Einstellungen ausschalten.", "", "Weiter", "", "Keine Daten senden", "", "Datenschutz ansehen", "", "Ich konnte «Keine Daten senden» nicht im Vigia-Ordner speichern.",
+            "", "Vigia und seine Daten entfernen?", "", "Deine Einstellungen und Vigias Sicherungen werden ebenfalls gelöscht.",
+            "", "Berechtigungen von {0} reparieren?", "", "Auf diesem PC kann «{0}» löschen oder umbenennen, was in diesem Ordner liegt.", "", "So kommt Windows nicht, und damit ließen sich Vigias Dateien ändern.", "", "Nur das wird entfernt, und nur bei diesem Ordner; der Inhalt bleibt gleich und der alte Stand wird gespeichert.", "", "Reparieren und weiter", "", "Dort kann «{0}» löschen oder umbenennen, was darin liegt, und so Vigias Dateien ändern.", "", "Öffne das Installationsprogramm erneut und wähle «Reparieren und weiter»: Es entfernt bei diesem Ordner nur das Recht zum Löschen und Umbenennen.", "", "die Berechtigungen von {0} ließen sich nicht reparieren.", "", "Ich habe die Details kopiert: Füge sie auf github.com/JcperezDev/vigia/issues ein."
+        ),
     };
 }

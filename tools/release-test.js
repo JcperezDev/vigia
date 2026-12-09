@@ -54,7 +54,7 @@ function artifacts(dir, o = {}) {
   const names = [zip, zip + '.sig', 'Puente.exe', 'Puente.exe.sig', 'Vigia-Setup.exe', 'Vigia-Setup.exe.sig', 'vigia-manifest.json', 'vigia-manifest.json.sig'];
   fs.writeFileSync(path.join(dir, 'SHA256SUMS.txt'), names.map((n) =>
     crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, n))).digest('hex') + ' *' + n).join('\n') + '\n');
-  return { dir, zip, names: [...names, 'SHA256SUMS.txt'] };
+  return { dir, zip, names: [...names, 'SHA256SUMS.txt', 'novedades.json'] };   // novedades.json lo escribe release.sh
 }
 
 function release(mock, out, repo, mirror, extraEnv = {}) {

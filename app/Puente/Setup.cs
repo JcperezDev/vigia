@@ -30,6 +30,8 @@ static partial class Program
     const long MaxManifest = 64 * 1024, MaxPuente = 256L << 20, MaxPackage = 1L << 30;
 
     static bool Yes => _args.Contains("--yes");
+    /// <summary>Con --uninstall: quita también los datos (ajustes, copias, historial, registros). Lo pide «Desinstalar» de Vigia.</summary>
+    static bool Purge => _args.Contains("--purge");
 
     internal static void AtomicWrite(string path, string text)
     {
@@ -178,6 +180,8 @@ static partial class Program
             Case(faltan.Count == 0, $"«{tag}»: traducido en todos los idiomas" + (faltan.Count > 0 ? " — falta " + faltan[0] : ""));
         }
 
+        ArribaPlanTest(Case);   // C:\ o Archivos de programa con permisos de más: el plan de «Arreglar y seguir»
+
         if (!Native.IsAdmin) { Console.WriteLine("acl-test: los permisos reales necesitan una consola de administrador (pone de dueño a Administradores, como al instalar). Esa parte no se probó."); return fails == 0 ? 2 : 1; }
         var tmp = Path.Combine(Path.GetTempPath(), "vigia-acltest-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -214,6 +218,7 @@ static partial class Program
             try { Acl.Protect(j); } catch (InvalidOperationException) { threw = true; }
             Case(threw, "no se instala en una carpeta que es un enlace");
             Directory.Delete(j);
+            ArribaRealTest(Case, tmp);
             // La reparación antes de rendirse. En Archivos de programa los ancestros son de confianza (como en la
             // instalación real), así que un archivo con permisos sueltos debe rehacerse y la instalación seguir.
             var pf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "vigia-acltest-" + Guid.NewGuid().ToString("N")[..8]);
@@ -307,9 +312,9 @@ static partial class Program
                 + "Vigia se abre como administrador y no se instala en una carpeta así. "
                 + "Abre las Propiedades de esa carpeta, pestaña Seguridad › Avanzada, pon de dueño a Administradores y vuelve a intentarlo.",
             "unsafe-ancestor-acl" when cuenta.Length > 0 =>
-                $"los permisos de {donde} no son los de fábrica de Windows. Ahí «{cuenta}» puede cambiar o reemplazar los archivos de Vigia. "
+                $"los permisos de {donde} no son los de fábrica de Windows. Ahí «{cuenta}» puede borrar o renombrar lo que hay dentro, y con eso cambiar los archivos de Vigia. "
                 + "Vigia se abre como administrador y no se instala en una carpeta así. "
-                + $"Abre las Propiedades de esa carpeta, pestaña Seguridad, quita a «{cuenta}» y vuelve a intentarlo.",
+                + "Abre otra vez el instalador y dale a «Arreglar y seguir»: solo le quita a esa carpeta el permiso de borrar y renombrar.",
             "unsafe-ancestor-acl" =>
                 $"los permisos de {donde} no son los de fábrica de Windows. Vigia se abre como administrador y no se instala en una carpeta así. "
                 + "Abre las Propiedades de esa carpeta, pestaña Seguridad, y deja solo a SYSTEM, Administradores y TrustedInstaller.",
@@ -595,7 +600,12 @@ static partial class Program
             Acl.Protect(root);
             Acl.ResetChildren(root);
             if (Acl.Problem(root) is { } why) throw new InvalidOperationException("no pude dejar protegida la carpeta de Vigia (" + why + ").");
-            if (!Layout.Test && AclStop(root) is { } stop) throw new InvalidOperationException(stop);
+            // C:\ o Archivos de programa con permisos de más: se ofrece arreglarlos (solo esa carpeta) en vez de rendirse
+            if (!Layout.Test && AclStop(root) is { } stop)
+            {
+                if (!ArreglarArriba(root)) throw new InvalidOperationException(stop);
+                if (AclStop(root) is { } stop2) throw new InvalidOperationException(stop2);
+            }
             if (!fresh) Log("permisos de la carpeta de Vigia rehechos");
         }
         if (!Layout.Test)
@@ -1094,7 +1104,10 @@ static partial class Program
 
     static int UninstallFlow()
     {
-        if (!Ask("¿Quitar Vigia de este PC?", "Tus ajustes y las copias de lo que cambió Vigia se quedan en " + Layout.UserData + ".", "Quitar")) return 0;
+        // --yes: ya lo confirmaste en Vigia (Configuración › Desinstalar); no se pregunta dos veces
+        if (!Yes && !(Purge
+                ? Ask("¿Quitar Vigia y sus datos?", "Se borran también tus ajustes y las copias de seguridad de Vigia.", "Quitar")
+                : Ask("¿Quitar Vigia de este PC?", "Tus ajustes y las copias de lo que cambió Vigia se quedan en " + Layout.UserData + ".", "Quitar"))) return 0;
         using var busy = Directory.Exists(Layout.Root) ? Exclusive() : null;
         Ui.Show("Quitando Vigia", "", double.NaN);
         if (!Layout.Test)
@@ -1119,7 +1132,8 @@ static partial class Program
             if (Layout.Same(e, me) || Path.GetFileName(e) == ".ocupado") continue;   // el candado se borra solo al cerrar
             if (Directory.Exists(e)) DeleteTree(e, quiet: true); else try { File.Delete(e); } catch { ScheduleDelete(e); }
         }
-        Log("desinstalada");
+        if (Purge) PurgeData();
+        Log(Purge ? "desinstalada, con sus datos" : "desinstalada");
         // el registro de la desinstalación se escribe al final y recrea su carpeta; cuando vive dentro de la
         // instalación (pruebas) se va con ella en el reinicio, para no dejar una carpeta con un archivo suelto
         if (Layout.Under(Layout.LogDir, Layout.Root))
@@ -1149,8 +1163,70 @@ static partial class Program
             busy?.Dispose();
             try { if (Directory.Exists(Layout.Root) && !Directory.EnumerateFileSystemEntries(Layout.Root).Any()) Directory.Delete(Layout.Root); } catch { }
         }
+        if (Purge) PurgeLogs();   // lo último: después ya no se escribe en el registro (lo volvería a crear)
         if (Ui.Active) Thread.Sleep(2500);
         return 0;
+    }
+
+    /// <summary>
+    /// %ProgramData%\Vigia: claves del sello de las copias, curvas de CPU y registros. Solo en la instalación de verdad
+    /// (en pruebas el registro vive dentro de la carpeta de la prueba y se va con ella).
+    /// </summary>
+    static string? MachineData => Layout.Test ? null : Path.GetDirectoryName(Layout.LogDir);
+
+    /// <summary>
+    /// Lo que pide «Desinstalar» en Vigia: borra también los datos. %LOCALAPPDATA%\Vigia de este usuario (ajustes, copias,
+    /// historial, la caché de la ventana) y %ProgramData%\Vigia menos los registros, que se escriben hasta el final.
+    /// No toca Documentos\Vigia: ahí solo está lo que exportaste tú. Nada que cuelgue de un enlace se sigue.
+    /// </summary>
+    static void PurgeData()
+    {
+        var ud = Layout.UserData;
+        if (Directory.Exists(ud))
+        {
+            if (LinkOnTheWay(ud)) Log($"no se borra {ud}: hay un enlace en el camino");
+            else DeleteTree(ud, quiet: true);   // lo que siga en uso queda para el reinicio
+        }
+        PurgeTemp();
+        if (MachineData is not { } md || !Directory.Exists(md)) return;
+        if ((new DirectoryInfo(md).Attributes & FileAttributes.ReparsePoint) != 0) { Log($"no se borra {md}: es un enlace"); return; }
+        foreach (var e in Directory.EnumerateFileSystemEntries(md).ToList())
+        {
+            if (Layout.Same(e, Layout.LogDir)) continue;
+            if (Directory.Exists(e)) DeleteTree(e, quiet: true); else try { File.Delete(e); } catch { ScheduleDelete(e); }
+        }
+    }
+
+    /// <summary>Lo que Vigia deja en la carpeta temporal (descargas del instalador, perfiles de prueba de WebView2, punteros…). Solo nombres que pone Vigia.</summary>
+    static readonly string[] TempPrefixes = ["vigia-geo-probe", "vigia-msdl-probe", "vigia-ptr-", "vigia-tail-", "vigia-seal-", "vigia-drv-", "vigia-iso-", "vigia-lib-", "Vigia-Setup-"];
+
+    static void PurgeTemp()
+    {
+        if (Layout.Test) return;   // en pruebas no se toca la carpeta temporal de verdad
+        var me = Path.GetDirectoryName(Environment.ProcessPath ?? "") ?? "";
+        try
+        {
+            foreach (var e in Directory.EnumerateFileSystemEntries(Path.GetTempPath()).ToList())
+            {
+                var n = Path.GetFileName(e);
+                if (!TempPrefixes.Any(p => n.StartsWith(p, StringComparison.OrdinalIgnoreCase)) || Layout.Same(e, me)) continue;
+                try
+                {
+                    if ((File.GetAttributes(e) & FileAttributes.ReparsePoint) != 0) continue;
+                    if (Directory.Exists(e)) DeleteTree(e, quiet: true); else File.Delete(e);
+                }
+                catch { }
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>Los registros de Puente y la carpeta de %ProgramData%\Vigia. Sin escribir nada: ya no hay registro.</summary>
+    static void PurgeLogs()
+    {
+        if (MachineData is not { } md || !Directory.Exists(md)) return;
+        if ((new DirectoryInfo(md).Attributes & FileAttributes.ReparsePoint) != 0) return;
+        try { DeleteTree(md, quiet: false); } catch { }   // lo que siga abierto lo intenta otra vez la copia que termina
     }
 
     /// <summary>Carpeta para la copia que termina de quitar: %SystemRoot%\Temp (en pruebas, el %TEMP% de las pruebas).</summary>
@@ -1174,6 +1250,7 @@ static partial class Program
             File.Copy(me, copy);
             var psi = new ProcessStartInfo(copy) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = dir.FullName };
             foreach (var a in new[] { "--finish-uninstall", Environment.ProcessId.ToString(), "--quiet" }) psi.ArgumentList.Add(a);
+            if (Purge) psi.ArgumentList.Add("--purge");
             using var p = Process.Start(psi);
             if (p is null) return false;
             Log("quitar: lo último lo quita la copia de " + dir.FullName);
@@ -1207,7 +1284,8 @@ static partial class Program
             ScheduleDelete(root);
         }
         // en pruebas el registro va dentro de la carpeta: escribirlo ahora la volvería a crear
-        if (!Layout.Test) Log(gone ? "quitar: no quedó nada en Archivos de programa" : "quitar: algo seguía en uso; Windows lo borra al reiniciar");
+        if (Purge) PurgeLogs();   // con los datos: el registro también se va, así que no se escribe
+        else if (!Layout.Test) Log(gone ? "quitar: no quedó nada en Archivos de programa" : "quitar: algo seguía en uso; Windows lo borra al reiniciar");
         ScheduleDelete(me);
         ScheduleDelete(Path.GetDirectoryName(me)!);
         return gone ? 0 : 1;

@@ -58,7 +58,11 @@ try {
   const prog = fs.readFileSync(path.join(repo, 'app', 'Puente', 'Program.cs'), 'utf8');
   check(/^\s+for \(var note = "";\s*Ui\.Choose\("No se pudo terminar", why \+ note, "Reportar", "Copiar detalles", "Cerrar"\)/m.test(prog), 'la ventana de error ofrece Reportar, Copiar detalles y Cerrar');
   const open = /static bool OpenReport[\s\S]*?\r?\n    }\r?\n/.exec(prog)?.[0] || '';
-  check(/if \(!Native\.IsAdmin\)/.test(open) && /Native\.RunAsShellUser\(explorer/.test(open), 'con permisos de administrador, el navegador se abre como la persona del escritorio, no elevado', open.slice(0, 300));
+  const asUser = /static bool OpenAsShellUser[\s\S]*?\r?\n    }\r?\n/.exec(prog)?.[0] || '';
+  check(/if \(!Native\.IsAdmin\)/.test(open) && /return OpenAsShellUser\(url\)/.test(open) && /Native\.RunAsShellUser\(explorer/.test(asUser) && !/UseShellExecute/.test(asUser),
+    'con permisos de administrador, el navegador se abre como la persona del escritorio, no elevado', open.slice(0, 300));
+  check(/LastShellError/.test(asUser), 'si no se puede abrir, el registro dice por qué');
+  check(/OpenReport\(e\)[\s\S]{0,200}Ui\.Copy\(Details\(e\)\)[\s\S]{0,40}Copié los detalles/.test(prog), 'si el navegador no abre, los detalles se copian solos');
   check(/^\s+LoadAllNow\(\);/m.test(prog) && prog.indexOf('LoadAllNow();') < prog.indexOf('BadArgs(args) is string bad'), 'Main carga todo antes de hacer nada');
   const setup = fs.readFileSync(path.join(repo, 'app', 'Puente', 'Setup.cs'), 'utf8');
   const retire = /static void RetireOldName\(\)[\s\S]*?\r?\n    }\r?\n/.exec(setup)?.[0] || '';

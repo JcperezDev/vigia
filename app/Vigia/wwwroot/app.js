@@ -3842,7 +3842,8 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
     if (u.available) {
       $('st-new').hidden = false;
       $('st-new-title').textContent = `Versión nueva: ${u.latest}`;
-      $('st-notes').textContent = (u.notes || '').trim();
+      const nw = upNews(u);   // en el idioma de la app si la release trae novedades.json; si no, sus notas
+      $('st-notes').textContent = nw?.items.length ? nw.items.map((i) => '• ' + i.text).join('\n') : (u.notes || '').trim();
       $('st-state').textContent = u.error || 'Se cierra un momento y vuelve a abrir ya actualizada.';
       $('st-state').classList.toggle('bad', !!u.error);
     } else {
@@ -3862,6 +3863,13 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
       } else announceUpdate(u.latest, asked);
     }
   }
+  // cambias el idioma con una versión nueva en Novedades: su texto pasa al idioma nuevo sin esperar otra consulta
+  window.addEventListener('vigia-lang', () => {
+    const nw = upInfo?.available ? upNews(upInfo) : null;
+    if (!nw?.items.length) return;
+    $('st-notes').textContent = nw.items.map((i) => '• ' + i.text).join('\n');
+    renderNews();
+  });
   // si la respuesta no llega (Vigia ocupada, red colgada) el botón no se queda en «Buscando…» para siempre
   let upWatch = 0;
   $('st-check').addEventListener('click', () => {
@@ -3874,6 +3882,19 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
       $('st-state').textContent = 'GitHub no contestó a tiempo. Vuelve a probar en un momento.'; $('st-state').classList.add('bad');
       send({ cmd: 'updateTimeout' });   // que quede en ui.log: antes este corte no dejaba rastro
     }, 90000);
+  });
+  // Desinstalar: solo en la Vigia instalada. Lo hace su instalador (cierra Vigia, quita la carpeta, accesos, tarea de
+  // inicio y, si sabe, los datos). Los cambios en Windows no se deshacen solos: se avisa antes, por si quieres hacerlo.
+  let unInfo = {};
+  $('st-un-go').addEventListener('click', async () => {
+    const purge = !!unInfo.purge;
+    const ok = await ask('¿Desinstalar Vigia?',
+      purge ? 'Se borran la app, su carpeta, tus ajustes y las copias de seguridad. Los cambios que hizo en Windows se quedan: si quieres deshacerlos, hazlo antes en Copias de seguridad.'
+        : 'Se borran la app y su carpeta. Tus ajustes y copias se quedan. Los cambios que hizo en Windows también se quedan.',
+      'Desinstalar');
+    if (!ok) return;
+    busyBtn($('st-un-go'), true, 'Desinstalando…'); $('st-un-msg').textContent = '';
+    send({ cmd: 'uninstall', purge });
   });
   $('st-report').addEventListener('click', () => { busyBtn($('st-report'), true, 'Preparando…'); $('st-report-msg').textContent = ''; send({ cmd: 'supportReport' }); });
   const runUpdate = () => { upBusy = true; busyBtn($('st-run'), true, 'Preparando…'); renderNews(); send({ cmd: 'updateRun' }); };
@@ -3888,6 +3909,18 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
   const vnum = (v) => String(v || '0').split('.').map(Number);
   const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let k = 0; k < 3; k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0); return false; };
   const curVer = () => upInfo?.current || '';
+  // novedades.json de la versión nueva (lo baja Vigia con la consulta): su título y cambios en el idioma de la app.
+  // Las notas de la release van en español; sin este archivo (versiones viejas) se usan ellas, como antes.
+  function upNews(u) {
+    if (!u?.news) return null;
+    try {
+      const j = JSON.parse(u.news), e = j[window.vigiaI18n?.lang || 'es'] || j.es;
+      if (!e || !Array.isArray(e.items)) return null;
+      const items = e.items.filter((i) => i && typeof i.text === 'string' && i.text.trim()).slice(0, 12)
+        .map((i) => ({ type: ['nuevo', 'mejora', 'arreglo'].includes(i.type) ? i.type : 'mejora', text: i.text.trim() }));
+      return { title: typeof e.title === 'string' ? e.title.trim() : '', items };
+    } catch { return null; }
+  }
   function parseNotes(md) {
     let lines = String(md || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const bullets = lines.filter((l) => /^[-*] /.test(l));
@@ -3905,7 +3938,10 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
     const cur = curVer();
     let list = cur ? newsList.filter((e) => !newer(e.version, cur)) : newsList.slice();
     if (upInfo?.available && upInfo.latest && !list.some((e) => e.version === upInfo.latest))
-      list = [{ version: upInfo.latest, date: '', title: 'Versión nueva disponible', items: parseNotes(upInfo.notes), available: true }, ...list];
+    {
+      const nw = upNews(upInfo);
+      list = [{ version: upInfo.latest, date: '', title: nw?.title || 'Versión nueva disponible', items: nw?.items.length ? nw.items : parseNotes(upInfo.notes), available: true }, ...list];
+    }
     return list;
   }
   function loadRead(list) {
@@ -4037,6 +4073,7 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
     send({ cmd: 'telVista' });
   });
   send({ cmd: 'settingsGet' });
+  send({ cmd: 'uninstallInfo' });
 
   // ---------- ayuda y apoyo ----------
   const goView = (v) => document.querySelector(`.nav[data-view="${v}"]`)?.click();
@@ -4504,6 +4541,8 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
       }
     }
     else if (type === 'update') renderUpdate(payload);
+    else if (type === 'uninstallInfo') { unInfo = payload || {}; $('st-un').hidden = !unInfo.can; $('st-un-sub').textContent = unInfo.purge ? 'Quita la app, su carpeta y sus datos.' : 'Quita la app y su carpeta.'; }
+    else if (type === 'uninstallDone') { busyBtn($('st-un-go'), false, 'Desinstalar'); const m = $('st-un-msg'); m.textContent = payload?.message || ''; m.classList.toggle('bad', !payload?.ok); }
     else if (type === 'toolDone') {
       const b = document.querySelector(`[data-tool="${CSS.escape(payload.id)}"]`);
       if (payload.id === 'restorepoint' && b) busyBtn(b, false, 'Ejecutar');

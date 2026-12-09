@@ -100,6 +100,32 @@ try {
     const helpers2 = fs.readdirSync(TEMP).filter(f => /^vigia-test-[0-9a-f]{8}$/.test(f) && !before.has(f) && ![root, local, vecina, root2, other].includes(path.join(TEMP, f)));
     for (const h of helpers2) try { fs.rmSync(path.join(TEMP, h), { recursive: true, force: true }); } catch { }
   }
+
+  // «Desinstalar» de Configuración: --purge quita también los datos (%LOCALAPPDATA%\Vigia), y nada más
+  {
+    const root3 = path.join(TEMP, 'vigia-test-' + rnd()), local3 = path.join(TEMP, 'vigia-test-' + rnd());
+    extra.push(root3, local3);
+    fs.mkdirSync(path.join(root3, 'versiones', '0.21.14'), { recursive: true });
+    const data3 = path.join(local3, 'Vigia');   // %LOCALAPPDATA%\Vigia
+    fs.mkdirSync(path.join(data3, 'copias'), { recursive: true }); fs.mkdirSync(path.join(local3, 'Otra'));
+    fs.writeFileSync(path.join(local3, 'Otra', 'dato.txt'), 'no se toca');
+    fs.copyFileSync(single, path.join(root3, 'Puente.exe'));
+    fs.writeFileSync(path.join(root3, 'versiones', '0.21.14', 'Vigia.exe'), 'vigia de mentira');
+    fs.writeFileSync(path.join(root3, 'estado.json'), '{}');
+    fs.writeFileSync(path.join(data3, 'settings.json'), '{}');
+    fs.writeFileSync(path.join(data3, 'copias', 'copia.json'), '{}');
+    const before3 = new Set(fs.readdirSync(TEMP));
+    const env3 = { ...process.env, PUENTE_TEST_ROOT: root3, PUENTE_TEST_LOCAL: local3 };
+    const r3 = spawnSync(path.join(root3, 'Puente.exe'), ['--uninstall', '--quiet', '--yes', '--purge'], { encoding: 'utf8', windowsHide: true, env: env3, timeout: 120000 });
+    check(r3.status === 0, 'con --purge quita Vigia', (r3.stdout || '') + (r3.stderr || '') + ' rc=' + r3.status);
+    let gone3 = false;
+    for (let i = 0; i < 60 && !gone3; i++) { gone3 = !fs.existsSync(root3) && !fs.existsSync(data3); if (!gone3) sleep(500); }
+    check(!fs.existsSync(root3), 'con --purge no queda la carpeta de Archivos de programa');
+    check(!fs.existsSync(data3), 'con --purge se borran tus ajustes y copias (%LOCALAPPDATA%\\Vigia)', fs.existsSync(data3) ? fs.readdirSync(data3).join(', ') : '');
+    check(fs.readFileSync(path.join(vecina, 'dato.txt'), 'utf8') === 'no se toca' && fs.readFileSync(path.join(local3, 'Otra', 'dato.txt'), 'utf8') === 'no se toca',
+      'con --purge no toca otras carpetas (ni otras de %LOCALAPPDATA%)');
+    for (const h of fs.readdirSync(TEMP).filter(f => /^vigia-test-[0-9a-f]{8}$/.test(f) && !before3.has(f))) try { fs.rmSync(path.join(TEMP, h), { recursive: true, force: true }); } catch { }
+  }
 } finally {
   for (const d of extra) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { } try { spawnSync('reg.exe', ['delete', 'HKCU\\Software\\Vigia-test\\' + path.basename(d), '/f'], { windowsHide: true }); } catch { } }
   for (const d of [root, local, vecina]) try { fs.rmSync(d, { recursive: true, force: true }); } catch { }

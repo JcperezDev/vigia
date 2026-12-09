@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace Vigia;
 
 /// <summary>Open: la pidió el clic en el aviso de Windows; la interfaz abre Novedades aunque ya la hubiera enseñado.</summary>
-public record UpdateInfo(string Current, string? Latest, bool Available, string? Notes, bool PuenteFound, string? Error, long? Size = null, bool Open = false);
+/// <param name="News">novedades.json de la versión nueva (título y cambios en cada idioma), si la release lo trae.</param>
+public record UpdateInfo(string Current, string? Latest, bool Available, string? Notes, bool PuenteFound, string? Error, long? Size = null, bool Open = false, string? News = null);
 
 /// <summary>
 /// Mira si hay una versión nueva en JcperezDev/vigia. Vigia solo pregunta; quien descarga, comprueba la firma
@@ -220,6 +221,10 @@ public static class Updates
             Check(!ShouldNotify(nueva with { Available = false }, userSees: false, notified: null), "aviso al iniciar: al día: no avisa");
             Check(!ShouldNotify(nueva with { Error = "sin red" }, userSees: false, notified: null), "aviso al iniciar: sin red: no avisa");
             Check(Canal.Dev || TestTag is null, "aviso al iniciar: en Vigia la variable de prueba no hace nada");
+            Check(NewsUrlOk("https://github.com/JcperezDev/vigia/releases/download/v0.21.26/novedades.json"), "novedades: se baja de las releases de Vigia");
+            Check(!NewsUrlOk("http://github.com/JcperezDev/vigia/releases/download/v0.21.26/novedades.json")
+                && !NewsUrlOk("https://example.com/JcperezDev/vigia/releases/download/v1/novedades.json")
+                && !NewsUrlOk("https://github.com/otro/vigia/releases/download/v1/novedades.json"), "novedades: ni sin https, ni de otro sitio, ni de otro repo");
         }
         return string.Join(Environment.NewLine, log);
     }
@@ -252,11 +257,17 @@ public static class Updates
             if (!TryParseTag(tag, out var latest, out var tagPre) || pre || tagPre)
                 return new(cur, null, false, null, File.Exists(PuentePath), null);
             long? size = null;   // lo que baja Puente: el zip de la app
+            string? newsUrl = null;   // novedades.json: lo nuevo de esa versión en cada idioma (desde 0.21.26)
             if (doc.RootElement.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
                 foreach (var a in assets.EnumerateArray())
+                {
                     if (a.TryGetProperty("name", out var n) && n.GetString() is string nm && nm.EndsWith("-win-x64.zip", StringComparison.OrdinalIgnoreCase)
-                        && a.TryGetProperty("size", out var sz) && sz.TryGetInt64(out var bytes)) { size = bytes; break; }
-            return FromTag(cur, tag, notes, size);
+                        && a.TryGetProperty("size", out var sz) && sz.TryGetInt64(out var bytes)) size ??= bytes;
+                    if (a.TryGetProperty("name", out var n2) && n2.GetString() == "novedades.json"
+                        && a.TryGetProperty("browser_download_url", out var du) && du.GetString() is string u && NewsUrlOk(u)) newsUrl = u;
+                }
+            var info = FromTag(cur, tag, notes, size);
+            return info.Available && newsUrl is not null ? info with { News = await NewsAsync(http, newsUrl) } : info;
         }
         catch (Exception e)
         {
@@ -264,6 +275,30 @@ public static class Updates
             UiMessage.Note($"actualizaciones: intento {attempt} falló a los {sw.ElapsedMilliseconds} ms: {Tech(e)}" + (answer is null ? "" : $" · GitHub contestó {answer}"));
             return new(cur, null, false, null, File.Exists(PuentePath), Friendly(e));
         }
+    }
+
+    /// <summary>Solo se baja de las releases de GitHub del repo público.</summary>
+    internal static bool NewsUrlOk(string u) =>
+        Uri.TryCreate(u, UriKind.Absolute, out var x) && x.Scheme == Uri.UriSchemeHttps && x.Host == "github.com"
+        && x.AbsolutePath.StartsWith("/JcperezDev/vigia/releases/download/", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Lo nuevo de la versión que se ofrece, en cada idioma, para que Novedades no salga en español con la app en otro.
+    /// Solo texto (la pantalla lo pinta como texto). Si falla o no es JSON, Novedades usa las notas de la release, como antes.
+    /// </summary>
+    static async Task<string?> NewsAsync(HttpClient http, string url)
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            using var res = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            if (!res.IsSuccessStatusCode || res.Content.Headers.ContentLength is > 256 * 1024) return null;
+            var s = await res.Content.ReadAsStringAsync(cts.Token);
+            if (s.Length > 256 * 1024) return null;
+            using var d = JsonDocument.Parse(s);
+            return d.RootElement.ValueKind == JsonValueKind.Object ? s : null;
+        }
+        catch (Exception e) { UiMessage.Note("actualizaciones: novedades.json no se pudo leer: " + Tech(e)); return null; }
     }
 
     /// <summary>Código HTTP y cupo que queda (GitHub da 60 consultas por hora sin cuenta). Sin datos personales.</summary>
@@ -483,6 +518,36 @@ public static class Updates
     {
         var v = FileVersionInfo.GetVersionInfo(path);
         return v.FileMajorPart + v.FileMinorPart + v.FileBuildPart > 0 ? new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart) : null;
+    }
+
+    /// <summary>Puente que sabe borrar también los datos al desinstalar (--purge).</summary>
+    internal static readonly Version PurgeSince = new(2, 0, 18);
+
+    /// <summary>
+    /// Qué ofrece «Desinstalar» en Configuración: solo en la Vigia instalada en Archivos de programa, con su instalador
+    /// en la carpeta. purge = ese instalador ya sabe borrar también los datos.
+    /// </summary>
+    public static (bool can, bool purge) UninstallInfo() =>
+        InstallRoot is not null && File.Exists(PuentePath) ? (true, FileVer(PuentePath) is { } v && v >= PurgeSince) : (false, false);
+
+    /// <summary>
+    /// Abre el instalador de la carpeta para quitar Vigia. Ya lo confirmaste en la pantalla (--yes); Vigia corre como
+    /// administrador, así que no sale otro UAC. El instalador cierra Vigia, quita la carpeta y, con purge, los datos.
+    /// </summary>
+    public static string? StartUninstall(bool purge)
+    {
+        var (can, canPurge) = UninstallInfo();
+        if (!can) return "Esta copia de Vigia no está instalada: no hay nada que desinstalar desde aquí.";
+        if (purge && !canPurge) return "El instalador de esta versión no sabe borrar los datos. Actualiza Vigia y vuelve a intentarlo.";
+        try
+        {
+            var psi = new ProcessStartInfo(PuentePath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(PuentePath)! };
+            psi.ArgumentList.Add("--uninstall"); psi.ArgumentList.Add("--yes");
+            if (purge) psi.ArgumentList.Add("--purge");
+            Process.Start(psi)?.Dispose();
+            return null;
+        }
+        catch (System.ComponentModel.Win32Exception) { return "No pude abrir el instalador de Vigia."; }
     }
 
     /// <summary>Abre Puente para que espere a que Vigia se cierre, la actualice y la vuelva a abrir.</summary>

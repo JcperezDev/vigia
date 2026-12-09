@@ -600,13 +600,13 @@
 
     <section class="view" id="view-settings" hidden>
       <header class="head">
-        <div><h1>Configuración</h1><p class="sub">Actualizaciones, inicio con Windows, datos de uso e idioma.</p></div>
+        <div><h1>Configuración</h1></div>
       </header>
       <section class="tw-group">
         <h2>Actualizaciones</h2>
         <div class="panel st-panel">
           <div class="st-line">
-            <div><strong id="st-ver">Versión —</strong><p class="sub" id="st-state">Se descarga, se comprueba la firma y Vigia se reinicia sola.</p></div>
+            <div><strong id="st-ver">Versión —</strong><p class="sub" id="st-state">Se comprueba la firma antes de instalar.</p></div>
             <button class="btn" id="st-check">Buscar actualizaciones</button>
           </div>
           <div class="st-new" id="st-new" hidden>
@@ -618,29 +618,22 @@
         </div>
       </section>
       <section class="tw-group">
-        <h2>Al iniciar Windows</h2>
-        <div class="panel st-panel">
-          <label class="chk"><input type="checkbox" id="st-boot"><span>Abrir Vigia al iniciar Windows</span></label>
-          <p class="sub" id="st-admin-info">Vigia se ejecuta completa como administrador. Al iniciar Windows queda en la bandeja, sin abrir la ventana. Si apagas esta opción, se queda apagada.</p>
-          <p class="result" id="st-boot-msg" aria-live="polite"></p>
-        </div>
-      </section>
-      <section class="tw-group">
-        <h2>Reporte para soporte</h2>
+        <h2>General</h2>
         <div class="panel st-panel">
           <div class="st-line">
-            <div><p class="sub">Si algo falla, copia el reporte y pégalo en el chat de soporte. Este reporte no se envía solo: lo copias tú, y tu nombre de usuario sale tapado.</p></div>
-            <button class="btn" id="st-report">Copiar reporte</button>
+            <div><strong>Idioma</strong></div>
+            <select id="st-lang" class="st-select" aria-label="Idioma de Vigia"><option value="auto">Automático</option></select>
           </div>
-          <p class="result" id="st-report-msg" aria-live="polite"></p>
+          <label class="chk"><input type="checkbox" id="st-boot"><span><b>Abrir Vigia al iniciar Windows</b><small id="st-admin-info">Arranca en la bandeja, como administrador.</small></span></label>
+          <p class="result" id="st-boot-msg" aria-live="polite"></p>
         </div>
       </section>
       <section class="tw-group">
         <h2>Datos de uso</h2>
         <div class="panel st-panel">
-          <label class="chk"><input type="checkbox" id="st-tel"><span><b>Enviar datos de uso anónimos</b>Una vez al día Vigia envía qué pantallas y funciones usas, cuánto tiempo la tuviste abierta, tu versión de Windows y la de Vigia. Si algo falla, envía el error, y así se arregla. Nunca envía tus archivos, tus carpetas, tu nombre de usuario ni el de tu PC. Si lo apagas, no se cuenta ni se guarda nada.</span></label>
-          <div class="st-line">
-            <div><strong>Lo que se envía</strong><p class="sub">Exactamente lo que sale de tu PC, palabra por palabra.</p></div>
+          <label class="chk"><input type="checkbox" id="st-tel"><span><b>Enviar datos de uso anónimos</b>Una vez al día: qué pantallas y funciones usas, cuánto rato, tu Windows, tu versión de Vigia y el error si algo falla. Nunca envía tus archivos, tus carpetas, tu nombre de usuario ni el de tu PC. Si lo apagas, no se cuenta ni se guarda nada.</span></label>
+          <div class="st-line st-line-tight">
+            <div><p class="sub">Lo que sale de tu PC, palabra por palabra.</p></div>
             <button class="btn" id="st-tel-show">Ver</button>
           </div>
           <pre class="st-tel" id="st-tel-json" hidden></pre>
@@ -648,12 +641,18 @@
         </div>
       </section>
       <section class="tw-group">
-        <h2>Idioma</h2>
+        <h2>Soporte</h2>
         <div class="panel st-panel">
           <div class="st-line">
-            <div><strong>Idioma de Vigia</strong></div>
-            <select id="st-lang" class="st-select"><option value="auto">Automático</option></select>
+            <div><strong>Reporte para soporte</strong><p class="sub">No se envía solo: lo copias tú. Tu usuario sale tapado.</p></div>
+            <button class="btn" id="st-report">Copiar reporte</button>
           </div>
+          <p class="result" id="st-report-msg" aria-live="polite"></p>
+          <div class="st-line st-un" id="st-un" hidden>
+            <div><strong>Desinstalar Vigia</strong><p class="sub" id="st-un-sub">Quita la app, su carpeta y sus datos.</p></div>
+            <button class="btn danger" id="st-un-go">Desinstalar</button>
+          </div>
+          <p class="result" id="st-un-msg" aria-live="polite"></p>
         </div>
       </section>
       <section class="wall" id="wall" aria-labelledby="wall-h">
