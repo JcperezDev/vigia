@@ -35,6 +35,8 @@ public sealed class Settings
     public string? ReportId { get; set; }
     /// <summary>Último día (UTC, aaaa-mm-dd) en que se envió el resumen de uso: así va una vez al día.</summary>
     public string? ReportesEnviado { get; set; }
+    /// <summary>Fecha de la elección «No mandar datos» del instalador que ya se aplicó (para aplicarla una sola vez).</summary>
+    public string? ReportesInstalador { get; set; }
 
     // VIGIA_DATA: carpeta de datos aparte, para pruebas sin tocar la del usuario
     // (el ayudante con permisos no lo hace caso: siempre la carpeta de datos de tu cuenta)

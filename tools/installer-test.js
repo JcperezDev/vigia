@@ -202,6 +202,24 @@ try {
   check(/--uninstall/.test(un.out), 'queda registrada en Apps con Puente --uninstall', un.out);
   check(runValue(A) === null, 'sin pedirlo no activa el inicio con Windows');
 
+  console.log('--- datos de uso al instalar (privacidad.json, lo lee Vigia)');
+  const priv = t => { try { return JSON.parse(fs.readFileSync(path.join(t.root, 'privacidad.json'), 'utf8')); } catch { return null; } };
+  { const p = priv(A);
+    check(p && p.reportes === true && typeof p.fecha === 'string' && !isNaN(Date.parse(p.fecha)), 'sin ventana, la primera instalación deja los datos de uso como vienen (encendidos)', JSON.stringify(p)); }
+  {
+    const N = newPc();
+    r = install(N, P.v210, ['--sin-datos']);
+    const p = priv(N);
+    check(r.code === 0 && state(N).current === '0.21.12' && p && p.reportes === false, '--sin-datos: instala con «No mandar datos» guardado', r.out + JSON.stringify(p));
+    const pu = asUser(path.join(N.root, 'privacidad.json'));
+    check(pu.n === 0 && /administrador=False/.test(pu.out), 'un usuario normal no puede cambiar la elección de datos de uso', pu.out);
+    const antes = fs.readFileSync(path.join(N.root, 'privacidad.json'), 'utf8');
+    r = install(N, P.v211);
+    check(r.code === 0 && fs.readFileSync(path.join(N.root, 'privacidad.json'), 'utf8') === antes, 'actualizar no vuelve a preguntar ni cambia lo elegido', r.out);
+    r = puente(N, ['--uninstall', '--quiet', '--yes']);
+    check(!fs.existsSync(path.join(N.root, 'privacidad.json')), 'quitar Vigia se lleva también privacidad.json', r.out);
+  }
+
   console.log('--- nombre del instalador (Puente.exe hasta 2.0.10, Vigia-Setup.exe desde 2.0.11)');
   check(fs.existsSync(path.join(A.root, 'Vigia-Setup.exe')) && !fs.existsSync(path.join(A.root, 'Puente.exe')), 'el instalador queda como Vigia-Setup.exe, sin Puente.exe');
   check(fs.existsSync(path.join(A.root, '_accesos', 'Inicio', 'Instalador de Vigia.lnk')) && !fs.existsSync(path.join(A.root, '_accesos', 'Inicio', 'Puente (actualizar Vigia).lnk')), 'en Inicio: «Instalador de Vigia», no «Puente (actualizar Vigia)»');

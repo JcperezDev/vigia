@@ -47,12 +47,12 @@ static partial class Program
         "--finish-uninstall",
         "--key-check", "--sign-release", "--trusted-keys",
 #if PUENTE_TEST
-        "--as-user", "--test-pending", "--lock-hold", "--ed25519-raw", "--test-download", "--svc-test", "--svc-test-delete", "--lnk-test", "--proc-test", "--copy-test",
+        "--as-user", "--test-pending", "--lock-hold", "--ed25519-raw", "--test-download", "--test-latest-direct", "--svc-test", "--svc-test-delete", "--lnk-test", "--proc-test", "--copy-test",
         "--self-move-test", "--report-test",
 #endif
     ];
     static readonly HashSet<string> Flags = ["--quiet", "--repair", "--offline", "--wait", "--elevated", "--yes", "--relaunched",
-        "--update"];   // --update: lo que pasan Vigia nueva y las ya publicadas (= instalar/actualizar)
+        "--update", "--sin-datos"];   // --sin-datos: instalar sin ventana con los datos de uso apagados   // --update: lo que pasan Vigia nueva y las ya publicadas (= instalar/actualizar)
     static readonly HashSet<string> TakesValue = ["--offline", "--wait"];
 
     /// <summary>Primer argumento que no se reconoce, o null. Los comandos llevan sus propios parámetros detrás.</summary>
@@ -100,12 +100,14 @@ static partial class Program
             Ui.Render(Path.Combine(d, "6-reintentando.bmp"), "Se cortó la conexión", "Reintentando en unos segundos.", 0.44, []);
             Ui.Render(Path.Combine(d, "7-corte.bmp"), "No se pudo terminar", CutText, null, ["Reintentar", "Cerrar"]);
             Ui.Render(Path.Combine(d, "8-quitada.bmp"), "Listo: Vigia quitada", "No quedó nada en Archivos de programa.", 1.0, []);
+            Ui.Render(Path.Combine(d, "13-datos.bmp"), "Datos de uso anónimos", "Vigia manda una vez al día qué pantallas usas y los errores que tenga, sin tus archivos, tu nombre ni el del PC. Lo puedes apagar aquí o cuando quieras en Configuración.", null, ["Seguir", "No mandar datos", "Ver privacidad"]);
+            Ui.Render(Path.Combine(d, "14-datos-error.bmp"), "No se pudo terminar", "No pude guardar «No mandar datos» en la carpeta de Vigia. Vuelve a intentarlo. Vigia sigue como estaba.", null, ["Cerrar", "Copiar detalles"]);
             return 0;
         }
         var cli = args.FirstOrDefault() is "--genkey" or "--sign" or "--verify" or "--check" or "--zip-test" or "--manifest"
             or "--protect-key" or "--verify-manifest" or "--acl-test" or "--permisos" or "--state" or "--key-check" or "--sign-release" or "--trusted-keys"
 #if PUENTE_TEST
-            or "--as-user" or "--test-pending" or "--lock-hold" or "--ed25519-raw" or "--test-download" or "--svc-test" or "--svc-test-delete" or "--lnk-test" or "--proc-test" or "--copy-test"
+            or "--as-user" or "--test-pending" or "--lock-hold" or "--ed25519-raw" or "--test-download" or "--test-latest-direct" or "--svc-test" or "--svc-test-delete" or "--lnk-test" or "--proc-test" or "--copy-test"
             or "--self-move-test" or "--report-test"
 #endif
             ;
@@ -155,6 +157,14 @@ static partial class Program
                 // --test-download <url> <destino> <tamaño>: baja con el mismo código que una actualización (reanudar incluido)
                 case "--test-download":
                     { using var th = new HttpClient(); await Download(th, new Asset(Path.GetFileName(args[2]), args[1], long.Parse(args[3]), null), args[2], quiet: true); return 0; }
+                case "--test-latest-direct":   // <sitio> <archivo>: versión y tamaño sin la API, contra un servidor local
+                    {
+                        var dr = await LatestDirect(args[1]);
+                        using var dh = new HttpClient();
+                        var da = await HeadAsset(dh, dr.Direct!, args[2]);
+                        Console.WriteLine($"version={dr.Version} size={da.Size} url={da.Url}");
+                        return 0;
+                    }
                 case "--ed25519-raw":   // <pub hex> <msg hex> <firma hex>: verificación Ed25519 pura, para los vectores del RFC 8032
                     return Ed25519Firma.Verify(Convert.FromHexString(args[1]), Convert.FromHexString(args[2]), Convert.FromHexString(args[3])) ? 0 : 1;
                 case "--svc-test":   // <nombre> <exe> <exe2>: registra, reapunta y quita un servicio de prueba con la misma API que los sensores
@@ -325,6 +335,19 @@ static partial class Program
 
     static bool Try(Action a) { try { a(); return true; } catch { return false; } }
 
+    /// <summary>Abre una página en el navegador de quien usa el escritorio, sin los permisos del instalador.</summary>
+    static bool OpenUrl(string url)
+    {
+        if (Layout.Test) return Environment.GetEnvironmentVariable("PUENTE_TEST_URL") is { } f && Try(() => File.AppendAllText(f, url + "\n"));
+        try
+        {
+            if (!Native.IsAdmin) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); return true; }
+            var explorer = Native.Sys("explorer.exe");
+            return Native.RunAsShellUser(explorer, "\"" + url + "\"", Path.GetDirectoryName(explorer)!) is not null;
+        }
+        catch (Exception x) { Log("abrir " + url + ": " + x.Message); return false; }
+    }
+
     /// <summary>
     /// Carga ya todo el código que el instalador puede llegar a usar. El instalador es un solo .exe comprimido y .NET
     /// saca cada pieza de ese .exe la primera vez que hace falta. Pero al instalar, el propio .exe cambia: pasa de
@@ -411,7 +434,8 @@ static partial class Program
 
     record Asset(string Name, string Url, long Size, string? Digest);
 
-    record Release(Version Version, string Notes, List<Asset> Assets)
+    /// <param name="Direct">Sin la API: dirección base de los archivos de esa versión (…/releases/download/vX.Y.Z/). Assets va vacío.</param>
+    record Release(Version Version, string Notes, List<Asset> Assets, string? Direct = null)
     {
         public Asset Asset(string name) => Assets.FirstOrDefault(a => a.Name == name)
             ?? throw new InvalidOperationException($"la versión {Version} no trae {name}.");
@@ -424,6 +448,52 @@ static partial class Program
             { Timeout = TimeSpan.FromMinutes(2) };   // con ResponseHeadersRead solo cuenta hasta los encabezados
         h.DefaultRequestHeaders.UserAgent.ParseAdd("Puente/" + typeof(Program).Assembly.GetName().Version);
         return h;
+    }
+
+    const string Site = "https://github.com";
+
+    /// <summary>La API de GitHub corta a 60 consultas por hora por conexión. Si contesta con error, se sigue por la página pública.</summary>
+    static async Task<Release> LatestOrDirect(HttpClient http)
+    {
+        try { return await Latest(http); }
+        catch (HttpRequestException e) when (e.StatusCode is { } sc)
+        {
+            Log($"la API de GitHub contestó {(int)sc}; se sigue por la página pública");
+            return await LatestDirect();
+        }
+    }
+
+    /// <summary>Plan B sin la API: …/releases/latest redirige a …/releases/tag/vX.Y.Z. Nada de esto da confianza:
+    /// tamaño, SHA-256 y firma se comprueban igual contra el manifiesto firmado.</summary>
+    static async Task<Release> LatestDirect(string site = Site)
+    {
+        using var h = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(20) }) { Timeout = TimeSpan.FromSeconds(30) };
+        h.DefaultRequestHeaders.UserAgent.ParseAdd("Puente/" + typeof(Program).Assembly.GetName().Version);
+        using var res = await h.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"{site}/{Repo}/releases/latest"));
+        var tag = TagFromLocation(res.Headers.Location?.ToString(), site)
+            ?? throw new HttpRequestException($"GitHub no dijo cuál es la última versión (HTTP {(int)res.StatusCode}).");
+        if (!Version.TryParse(tag.TrimStart('v', 'V'), out var v))
+            throw new InvalidOperationException($"la última versión publicada tiene un nombre que no entiendo ({tag}).");
+        return new Release(Norm(v), "", [], $"{site}/{Repo}/releases/download/{Uri.EscapeDataString(tag)}/");
+    }
+
+    /// <summary>De «…/releases/tag/v1.2.3» saca «v1.2.3». Solo cuenta nuestro repo en ese mismo sitio (como Updates.TagFromLocation en Vigia).</summary>
+    internal static string? TagFromLocation(string? loc, string site = Site)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(loc ?? "",
+            "^(?:" + System.Text.RegularExpressions.Regex.Escape(site) + ")?/" + System.Text.RegularExpressions.Regex.Escape(Repo) + @"/releases/tag/([^/?#]{1,40})$");
+        return m.Success ? Uri.UnescapeDataString(m.Groups[1].Value) : null;
+    }
+
+    /// <summary>Sin la API no hay lista de archivos: el tamaño de cada uno se pregunta con HEAD.</summary>
+    static async Task<Asset> HeadAsset(HttpClient http, string baseUrl, string name)
+    {
+        var url = baseUrl + Uri.EscapeDataString(name);
+        using var res = await http.SendAsync(new HttpRequestMessage(HttpMethod.Head, url), HttpCompletionOption.ResponseHeadersRead);
+        if (res.StatusCode == System.Net.HttpStatusCode.NotFound) throw new InvalidOperationException($"la versión publicada no trae {name}.");
+        res.EnsureSuccessStatusCode();
+        if (res.Content.Headers.ContentLength is not > 0) throw new HttpRequestException($"GitHub no dijo cuánto pesa {name}.");
+        return new Asset(name, url, res.Content.Headers.ContentLength.Value, null);
     }
 
     static async Task<Release> Latest(HttpClient http)

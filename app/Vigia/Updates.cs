@@ -44,7 +44,12 @@ public static class Updates
         ? (Path.Combine(r, "Vigia-Setup.exe") is var now && (File.Exists(now) || !File.Exists(Path.Combine(r, "Puente.exe"))) ? now : Path.Combine(r, "Puente.exe"))
         : LegacyPuente;
     /// <summary>Con la instalación nueva, Puente está en la carpeta protegida y no se baja ni se reemplaza desde Vigia.</summary>
-    public static bool Protected => InstallRoot is { } r && InstallTrust.Problem(r, TrustMaxFiles) is null;
+    public static bool Protected => InstallRoot is { } r
+        && ProtectedBy(InstallTrust.Problem(r, TrustMaxFiles), VigiaStartup.StartupPolicy.ProtectionProblem(r));
+
+    /// <summary>La carpeta cuenta como protegida solo si pasan las dos revisiones: la de Vigia y la del instalador.
+    /// Con una sola, Vigia abría el instalador instalado y este abortaba con «unsafe-install-acl» en cada intento.</summary>
+    internal static bool ProtectedBy(string? trustProblem, string? policyProblem) => trustProblem is null && policyProblem is null;
     /// <summary>Tope de archivos al revisar la carpeta de Archivos de programa. Una versión ya trae unos 350 y conviven dos
     /// o tres: con el tope viejo (200) la 0.21.0 se daba por «sin proteger» e intentaba bajar Puente donde no puede escribir.</summary>
     internal const int TrustMaxFiles = 20000;
@@ -176,6 +181,10 @@ public static class Updates
         Check(PuentePlan(true, false, true, false) == "temporal" && PuentePlan(true, true, false, false) == "temporal",
             "carpeta sin proteger (o sin Puente): Puente se baja a una carpeta temporal y él la repara");
         Check(PuentePlan(false, false, false, true) == "antiguo" && PuentePlan(false, false, false, false) == "local", "instalación vieja y copias sueltas: como antes");
+        // Vigia y el instalador deciden con la misma regla: si el instalador va a rechazar la carpeta, no se abre el instalado
+        Check(ProtectedBy(null, null), "carpeta protegida: lo es si la revisión de Vigia y la del instalador dan bien");
+        Check(!ProtectedBy(null, "unsafe-ancestor-acl C:\\ | owner X") && !ProtectedBy("dueño X", null),
+            "carpeta protegida: si una de las dos revisiones falla no lo es, y se baja el instalador nuevo");
         Check(InProgramFiles(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Vigia", "Puente.exe.nuevo"))
             && !InProgramFiles(Path.Combine(Path.GetTempPath(), "Vigia-Puente-x", "Puente.exe")), "se distingue Archivos de programa de la carpeta temporal");
         if (!Elevation.IsAdmin)
@@ -333,6 +342,9 @@ public static class Updates
         var plan = PuentePlan(InstallRoot is not null, Protected, File.Exists(PuentePath), Legacy);
         if (plan == "instalado") return (PuentePath, null);
         if (plan != "temporal") return await EnsurePuenteAsync(fresh: true) is string e ? (null, e) : (PuentePath, null);
+        // solo la etiqueta (primera palabra): sin rutas ni nombres de cuenta
+        if (InstallRoot is { } r && VigiaStartup.StartupPolicy.ProtectionProblem(r) is { } why)
+            UiMessage.Note($"actualizaciones: el instalador no aceptaría la carpeta ({why.Split(' ')[0]}); se baja el instalador publicado");
         return await TempPuenteAsync();
     }
 

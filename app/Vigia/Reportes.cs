@@ -287,6 +287,49 @@ public static partial class Reportes
         catch { }
     }
 
+    // ---------- lo que se eligió al instalar ----------
+
+    /// <summary>Lo deja el instalador en %ProgramFiles%\Vigia al instalar por primera vez: {"reportes":false,"fecha":"…"}
+    /// si se pulsó «No mandar datos». Solo un administrador lo puede escribir.</summary>
+    public const string InstaladorArchivo = "privacidad.json";
+
+    /// <summary>
+    /// Aplica a los ajustes lo que se eligió en el instalador. Solo apaga, y una vez por instalación (por su fecha):
+    /// si después lo enciendes en Configuración, se queda encendido. Devuelve true si cambió algo.
+    /// </summary>
+    public static bool AplicaInstalador(Settings cfg, string? json)
+    {
+        if (json is null || json.Length > 4096) return false;
+        try
+        {
+            using var d = JsonDocument.Parse(json);
+            var r = d.RootElement;
+            if (r.ValueKind != JsonValueKind.Object || !r.TryGetProperty("reportes", out var on) || on.ValueKind != JsonValueKind.False) return false;
+            if (!r.TryGetProperty("fecha", out var f) || f.ValueKind != JsonValueKind.String || f.GetString() is not { Length: > 0 and <= 40 } fecha) return false;
+            if (cfg.ReportesInstalador == fecha) return false;
+            cfg.Reportes = false;
+            cfg.ReportesInstalador = fecha;
+            return true;
+        }
+        catch (JsonException) { return false; }
+    }
+
+    /// <summary>Al abrir Vigia instalada: si en el instalador se dijo «No mandar datos», se apaga antes de contar nada.</summary>
+    public static void LeeInstalador()
+    {
+        try
+        {
+            if (Updates.InstallRoot is not { } root) return;
+            var f = new FileInfo(Path.Combine(root, InstaladorArchivo));
+            if (!f.Exists || f.Length > 4096) return;
+            var cfg = Settings.Load();
+            if (!AplicaInstalador(cfg, File.ReadAllText(f.FullName))) return;
+            cfg.Save();
+            Olvidar();
+        }
+        catch { }
+    }
+
     /// <summary>Borra lo guardado (al apagar el interruptor): ni cuentas ni fallos esperando.</summary>
     public static void Olvidar()
     {
@@ -395,6 +438,19 @@ public static partial class Reportes
 
             Olvidar();
             check(!File.Exists(UsoFile) && !File.Exists(ErroresFile) && Vista(new Settings()) == "[]", "datos de uso: al apagarlo se borra lo que estaba guardado");
+
+            const string noDatos = "{\"reportes\":false,\"fecha\":\"2026-12-09T03:00:00.0000000Z\"}";
+            var ins = new Settings { Reportes = true };
+            check(AplicaInstalador(ins, noDatos) && !ins.Reportes && ins.ReportesInstalador == "2026-12-09T03:00:00.0000000Z",
+                  "datos de uso: «No mandar datos» del instalador lo apaga");
+            ins.Reportes = true;
+            check(!AplicaInstalador(ins, noDatos) && ins.Reportes, "datos de uso: la elección del instalador se aplica una vez; si luego lo enciendes, se queda encendido");
+            check(AplicaInstalador(ins, noDatos.Replace("03:00", "04:00")) && !ins.Reportes, "datos de uso: una instalación nueva con «No mandar datos» lo vuelve a apagar");
+            var sigue = new Settings { Reportes = false };
+            check(!AplicaInstalador(sigue, "{\"reportes\":true,\"fecha\":\"x\"}") && !sigue.Reportes, "datos de uso: el instalador nunca enciende lo que apagaste");
+            var raro = new Settings { Reportes = true };
+            check(!AplicaInstalador(raro, "no es json") && !AplicaInstalador(raro, "[]") && !AplicaInstalador(raro, "{\"reportes\":false}")
+                  && !AplicaInstalador(raro, null) && raro.Reportes, "datos de uso: un archivo del instalador roto no cambia nada");
         }
         finally
         {

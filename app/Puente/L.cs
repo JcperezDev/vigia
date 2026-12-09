@@ -127,6 +127,8 @@ static class L
         "Vuelve a intentarlo.", "no pude leer los permisos de la carpeta de Vigia: {0}.",
         "Suele ser el antivirus o un programa con un archivo abierto.", "Cierra lo que tengas abierto, reinicia el PC y vuelve a intentarlo.",
         "los permisos de la carpeta de Vigia no son los que deben ser: {0}.",
+        // «Datos de uso» al instalar por primera vez
+        "Datos de uso anónimos", "Vigia manda una vez al día qué pantallas usas y los errores que tenga, sin tus archivos, tu nombre ni el del PC. Lo puedes apagar aquí o cuando quieras en Configuración.", "Seguir", "No mandar datos", "Ver privacidad", "No pude guardar «No mandar datos» en la carpeta de Vigia.",
     ];
 
     static readonly Dictionary<string, Dictionary<string, string>> Dicts = new()
@@ -167,7 +169,8 @@ static class L
             "", "Remove Vigia with the «Vigia Installer» in Start and install it again.", "", "I couldn't find the folder {0}, so nothing was installed.",
             "", "Try again.", "", "I couldn't read the permissions of Vigia's folder: {0}.",
             "", "It's usually the antivirus or a program with a file open.", "", "Close what you have open, restart the PC and try again.",
-            "", "the permissions of Vigia's folder aren't what they should be: {0}."),
+            "", "the permissions of Vigia's folder aren't what they should be: {0}.",
+            "", "Anonymous usage data", "", "Once a day Vigia sends which screens you use and any errors it hits, without your files, your name or your PC's name. You can turn it off here or anytime in Settings.", "", "Continue", "", "Don't send data", "", "See privacy", "", "I couldn't save «Don't send data» in Vigia's folder."),
         ["pt"] = D(
             "", "Procurando atualizações…", "", "Vendo a última versão publicada.", "", "Baixando Vigia {0}", "", "Pronto: Vigia {0}",
             "", "A {0} ficou guardada caso queira voltar para ela.", "", "O Vigia está em dia", "", "Você tem a versão {0}, que é a mais recente.",
@@ -204,7 +207,8 @@ static class L
             "", "Remova o Vigia com o «Instalador do Vigia» que está no Iniciar e instale de novo.", "", "não encontrei a pasta {0}, então nada foi instalado.",
             "", "Tente de novo.", "", "não consegui ler as permissões da pasta do Vigia: {0}.",
             "", "Normalmente é o antivírus ou um programa com um arquivo aberto.", "", "Feche o que estiver aberto, reinicie o PC e tente de novo.",
-            "", "as permissões da pasta do Vigia não são as que deveriam ser: {0}."),
+            "", "as permissões da pasta do Vigia não são as que deveriam ser: {0}.",
+            "", "Dados de uso anônimos", "", "Uma vez por dia o Vigia envia quais telas você usa e os erros que tiver, sem seus arquivos, seu nome nem o do PC. Você pode desligar aqui ou quando quiser em Configurações.", "", "Continuar", "", "Não enviar dados", "", "Ver privacidade", "", "Não consegui salvar «Não enviar dados» na pasta do Vigia."),
         ["fr"] = D(
             "", "Recherche de mises à jour…", "", "On regarde la dernière version publiée.", "", "Téléchargement de Vigia {0}", "", "Terminé : Vigia {0}",
             "", "La {0} est gardée si tu veux y revenir.", "", "Vigia est à jour", "", "Tu as la version {0}, la plus récente.",
@@ -241,7 +245,8 @@ static class L
             "", "Retire Vigia avec l'«Installateur Vigia» du menu Démarrer et réinstalle-le.", "", "je n'ai pas trouvé le dossier {0}, donc rien n'a été installé.",
             "", "Réessaie.", "", "je n'ai pas pu lire les autorisations du dossier de Vigia : {0}.",
             "", "C'est souvent l'antivirus ou un programme avec un fichier ouvert.", "", "Ferme ce que tu as ouvert, redémarre le PC et réessaie.",
-            "", "les autorisations du dossier de Vigia ne sont pas celles qu'il faut : {0}."),
+            "", "les autorisations du dossier de Vigia ne sont pas celles qu'il faut : {0}.",
+            "", "Données d'utilisation anonymes", "", "Une fois par jour, Vigia envoie les écrans que vous utilisez et les erreurs qu'il rencontre, sans vos fichiers, votre nom ni celui du PC. Vous pouvez le désactiver ici ou quand vous voulez dans Paramètres.", "", "Continuer", "", "Ne pas envoyer de données", "", "Voir la confidentialité", "", "Je n'ai pas pu enregistrer « Ne pas envoyer de données » dans le dossier de Vigia."),
         ["de"] = D(
             "", "Suche nach Updates…", "", "Prüfe die neueste veröffentlichte Version.", "", "Lade Vigia {0} herunter", "", "Fertig: Vigia {0}",
             "", "{0} bleibt gespeichert, falls du zurück willst.", "", "Vigia ist aktuell", "", "Du hast Version {0}, die neueste.",
@@ -278,6 +283,7 @@ static class L
             "", "Entferne Vigia mit dem «Vigia-Installer» im Startmenü und installiere es neu.", "", "ich habe den Ordner {0} nicht gefunden, es wurde nichts installiert.",
             "", "Versuche es erneut.", "", "ich konnte die Berechtigungen des Vigia-Ordners nicht lesen: {0}.",
             "", "Meistens ist es der Virenschutz oder ein Programm mit einer offenen Datei.", "", "Schließe, was offen ist, starte den PC neu und versuche es erneut.",
-            "", "die Berechtigungen des Vigia-Ordners sind nicht die richtigen: {0}."),
+            "", "die Berechtigungen des Vigia-Ordners sind nicht die richtigen: {0}.",
+            "", "Anonyme Nutzungsdaten", "", "Einmal am Tag schickt Vigia, welche Seiten du nutzt und welche Fehler auftreten, ohne deine Dateien, deinen Namen oder den des PCs. Du kannst es hier oder jederzeit in den Einstellungen ausschalten.", "", "Weiter", "", "Keine Daten senden", "", "Datenschutz ansehen", "", "Ich konnte «Keine Daten senden» nicht im Vigia-Ordner speichern."),
     };
 }

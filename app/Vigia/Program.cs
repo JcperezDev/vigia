@@ -752,6 +752,8 @@ static class Program
         ApplicationConfiguration.Initialize();
         // «Datos de uso»: si Vigia se cierra por un fallo, queda apuntado (tapado) para el próximo arranque.
         // Hasta ahora no se apuntaba en ningún sitio: el cierre por la librería de NVIDIA no dejó rastro.
+        // lo elegido en el instalador («No mandar datos») se aplica antes de contar nada
+        if (!Elevation.InBroker && (args.Length == 0 || args[0] == AutoStart.Arg)) Reportes.LeeInstalador();
         Reportes.Enabled = Reportes.On(Settings.Load());
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Reportes.Error("cierre", e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Reportes.Error("tarea", e.Exception); e.SetObserved(); };
@@ -1534,7 +1536,7 @@ sealed partial class MainForm : Form
                         next.Protect = next.Protect is null ? null : Protections.Clean(next.Protect);
                         next.Terms = next.Terms == Protections.TermsVersion ? next.Terms : _cfg.Terms;
                         // el número de la instalación y la fecha del último envío no salen de la interfaz
-                        next.ReportId = _cfg.ReportId; next.ReportesEnviado = _cfg.ReportesEnviado;
+                        next.ReportId = _cfg.ReportId; next.ReportesEnviado = _cfg.ReportesEnviado; next.ReportesInstalador = _cfg.ReportesInstalador;
                         var reportesOff = _cfg.Reportes && !next.Reportes;
                         var protectChanged = !(next.Protect ?? Protections.Defaults()).SequenceEqual(_cfg.Protect ?? Protections.Defaults());
                         _cfg = next; _cfg.Save();

@@ -351,21 +351,21 @@ static partial class Program
                 File.Copy(src.FullName, dest, overwrite: true);   // se comprueba la copia, no el original
                 return dest;
             }
-            var a = rel!.Asset(name);
+            var a = rel!.Direct is { } direct ? await Net(() => HeadAsset(http!, direct, name)) : rel.Asset(name);
             if (a.Size > max) throw new InvalidOperationException($"{name} es más grande de lo normal.");
             if (size is { } s && a.Size != s) throw new InvalidOperationException($"{name} no tiene el tamaño que dice el manifiesto.");
             await Download(http!, a, dest, quiet);
             return dest;
         }
 
-        public bool Has(string name) => offline is not null ? File.Exists(Path.Combine(offline, name)) : rel!.Assets.Any(x => x.Name == name);
+        public bool Has(string name) => offline is not null ? File.Exists(Path.Combine(offline, name)) : rel!.Direct is not null || rel.Assets.Any(x => x.Name == name);
     }
 
     static async Task<(Manifest M, Source Src)> Open(HttpClient http, string? offline)
     {
         Source src;
         if (offline is not null) src = new Source(null, null, Path.GetFullPath(offline));
-        else src = new Source(http, await Net(() => Latest(http)), null);
+        else src = new Source(http, await Net(() => LatestOrDirect(http)), null);
         if (!src.Has(ManifestName))
             throw new InvalidOperationException("esta versión no trae el manifiesto firmado que pide este instalador. No se instaló nada.");
         var mf = await src.Fetch(ManifestName, MaxManifest);
@@ -393,6 +393,14 @@ static partial class Program
 
     static async Task<int> InstallFlow(int? waitPid, string? offline, bool repair)
     {
+        // Primera instalación: antes de bajar nada se dice qué datos manda Vigia y se deja apagarlos (lo pide SignPath).
+        // Las actualizaciones no preguntan: eso ya se cambia en Configuración › Datos de uso.
+        bool? datos = null;
+        if (!File.Exists(Layout.StateFile) && LegacyVersion() is null)
+        {
+            datos = AskPrivacy();
+            if (datos is null) { Log("instalación cancelada en «Datos de uso»: no se cambió nada"); return 1; }
+        }
         Ui.Show("Buscando actualizaciones…", "Mirando la última versión publicada.", double.NaN);
         PrepareRoot();
         using var busy = Exclusive();
@@ -523,6 +531,7 @@ static partial class Program
         st.Save();                                   // el cambio de verdad: un archivo, de una vez
         Activate(st, m.Version, migrated: legacy);
         st.Save();
+        if (datos is bool on) WritePrivacy(on);     // antes de abrir Vigia: lo primero que hace es leerlo
         Journal.Clear();
         Ui.Lock(false);
         if (Directory.Exists(aside)) DeleteTree(aside, quiet: true);
@@ -670,6 +679,46 @@ static partial class Program
     static bool SameBuild(string file, PkgFile f)
     {
         try { return string.Equals(Sha256(file), f.Sha256, StringComparison.OrdinalIgnoreCase); } catch { return false; }
+    }
+
+    const string PrivacyUrl = "https://vigiaos.vercel.app/privacidad.html";
+
+    /// <summary>
+    /// «Datos de uso anónimos» al instalar por primera vez. true = se mandan (de fábrica), false = «No mandar datos»,
+    /// null = se cerró la ventana (no se instala). Sin ventana (--quiet) vale lo de fábrica salvo --sin-datos.
+    /// </summary>
+    static bool? AskPrivacy()
+    {
+        if (_args.Contains("--sin-datos")) return false;
+        if (_args.Contains("--relaunched") || !Ui.Active) return true;
+        while (true)
+        {
+            switch (Ui.Choose("Datos de uso anónimos",
+                "Vigia manda una vez al día qué pantallas usas y los errores que tenga, sin tus archivos, tu nombre ni el del PC. Lo puedes apagar aquí o cuando quieras en Configuración.",
+                "Seguir", "No mandar datos", "Ver privacidad"))
+            {
+                case 0: return true;
+                case 1: Log("datos de uso: «No mandar datos»"); return false;
+                case 2: OpenUrl(PrivacyUrl); break;
+                default: return null;
+            }
+        }
+    }
+
+    /// <summary>Deja la elección en Program Files (solo administradores escriben ahí). Si no se puede guardar un «no», no se sigue.</summary>
+    static void WritePrivacy(bool on)
+    {
+        var json = $"{{\"reportes\":{(on ? "true" : "false")},\"fecha\":\"{DateTime.UtcNow:o}\"}}";
+        var tmp = Layout.PrivacyFile + ".nuevo";
+        try { File.WriteAllText(tmp, json); File.Move(tmp, Layout.PrivacyFile, overwrite: true); }
+        catch (Exception e)
+        {
+            try { File.Delete(tmp); } catch { }
+            Log("datos de uso: no se pudo guardar la elección: " + e.Message);
+            if (!on) throw new InvalidOperationException("no pude guardar «No mandar datos» en la carpeta de Vigia. Vuelve a intentarlo.");
+            return;
+        }
+        Log("datos de uso al instalar: " + (on ? "encendidos" : "apagados"));
     }
 
     static async Task PlacePuente(Manifest m, Source src, State st)

@@ -1,0 +1,7 @@
+- **Nuevo, licencia.** Vigia ahora es software libre (GPL-3.0) y su código está en GitHub. Al abrir esta versión vuelve a salir la bienvenida para aceptar la licencia nueva.
+- **Nuevo, instalador.** La primera instalación pregunta por los datos de uso anónimos: «Seguir», «No mandar datos» o «Ver privacidad». Al actualizar no se pregunta. Instalando sin ventana quedan encendidos, como venían, salvo con `--sin-datos`. Se cambian cuando quieras en Configuración › Datos de uso.
+- **Arreglo, actualizar.** Si la carpeta de Vigia tenía permisos que el instalador no acepta, Vigia ya no abre el instalador instalado (que se paraba en cada intento): baja el publicado, que repara la carpeta.
+- **Arreglo, instalador.** Si la API de GitHub no contesta, el instalador sigue por la página pública de descargas.
+- **Mejora, web.** La dirección pasa a vigiaos.vercel.app; vigiapc.vercel.app sigue funcionando.
+- **Instalador 2.0.17.** Es un instalador nuevo, con huella nueva: Windows puede volver a avisar de «programa poco común» hasta que lo vea más gente.
+- **Probado** en este PC: autoprueba de Vigia y pruebas del instalador con administrador (instalar, actualizar, desinstalar, permisos, firma y servicio). No probado en el PC de otra persona.

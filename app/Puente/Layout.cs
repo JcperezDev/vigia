@@ -67,6 +67,8 @@ static class Layout
     public static string Downloads => Path.Combine(Root, ".descargas");
     public static string StateFile => Path.Combine(Root, "estado.json");
     public static string JournalFile => Path.Combine(Root, "diario.json");
+    /// <summary>Lo que se eligió en «Datos de uso» al instalar por primera vez; lo lee Vigia (Reportes.LeeInstalador).</summary>
+    public static string PrivacyFile => Path.Combine(Root, "privacidad.json");
     public static string VersionDir(Version v) => Path.Combine(Versions, v.ToString(3));
     public static string StagingDir(Version v) => Path.Combine(Versions, v.ToString(3) + ".preparando");
     public static string ManifestOf(string versionDir) => Path.Combine(versionDir, ".vigia-archivos.json");
