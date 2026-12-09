@@ -1,0 +1,17 @@
+- Ratón: la tasa de sondeo se lee también del historial del cursor (solo lectura, sin ganchos). Ya no dice «125 Hz» cuando Windows solo entrega uno de cada ocho paquetes; si no se puede saber, no sale la tarjeta.
+- Monitor: la gráfica de temperatura ya no se queda vacía («Temperatura de CPU no disponible», «-NaN s») al tocar botones de otras pestañas.
+- Apps de Windows: si en este modo no queda nada que quitar, lo dice y ofrece los modos Personalizado y Avanzado; lo protegido va al final y ya no sale el error de permisos en inglés.
+- Equipo → Memoria: el fabricante sale también cuando Windows lo da como código (incluido el formato largo de DDR4) o no lo da; entonces se toma del chip o del modelo del módulo. Si nada coincide, no se inventa.
+- Memoria: «Liberar sola» viene encendida al instalar (al pasar del 60 %, mira cada 5 min) y la hace el servicio de sensores, sin ventana de permisos. No libera con un juego abierto. Se apaga en Memoria.
+- Memoria: reloj de Windows a 0,5 ms mientras Vigia está abierta, también en la bandeja. Viene encendido; con batería se suelta porque gasta más energía. No toca el registro. Se apaga en Memoria.
+- Limpieza: donde Windows no deja mirar sin permiso ya no dice «0 archivos»; dice que se mide al limpiar.
+- El icono vuelve a ser el de siempre.
+- Módulos más tranquilos: los estados normales salen en gris, el ámbar queda para lo que pide atención y las explicaciones largas van plegadas en «¿Cómo funciona?».
+- ISO de Windows: ya no repite debajo el aviso de Windows 10 (la tarjeta ya dice «Sin soporte de Microsoft») y el USB se prepara en tres pasos.
+- Puente 2.0.6 solo descarga por HTTPS, también después de una redirección; http solo se acepta hacia este mismo PC. La firma Ed25519 y el SHA-256 se siguen comprobando antes de instalar.
+- Inicio de Windows: el ayudante con permisos solo cambia o quita elementos que Vigia listó.
+- ISO y USB: las rutas se comprueban también cuando Vigia ya tiene permisos de administrador.
+- BIOS: la fecha ya no sale con un día menos y el reinicio a la BIOS se puede reintentar si falla.
+- Tras un error, los botones vuelven a su texto normal.
+- Vigia-Setup.exe cambia de huella porque Puente cambió: SmartScreen puede volver a mostrar «Editor desconocido» hasta que acumule reputación.
+- Firmada con la clave nueva de Vigia. Si tienes 0.20.x, se actualiza primero a 0.21.0 y desde ahí a esta.

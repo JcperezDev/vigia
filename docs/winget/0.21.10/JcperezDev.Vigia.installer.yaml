@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: JcperezDev.Vigia
+PackageVersion: 0.21.10
+InstallerType: exe
+Scope: machine
+ElevationRequirement: elevatesSelf
+InstallModes:
+- interactive
+- silent
+InstallerSwitches:
+  Silent: --quiet
+  SilentWithProgress: --quiet
+UpgradeBehavior: install
+AppsAndFeaturesEntries:
+- DisplayName: Vigia
+  Publisher: Vigia
+  DisplayVersion: 0.21.10
+  ProductCode: Vigia
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/JcperezDev/vigia/releases/download/v0.21.10/Vigia-Setup.exe
+  InstallerSha256: 8DF877C8039580ED8F2F91D456BF4E0FFE0D8E884988D874E3522E0F855E8F8E
+ManifestType: installer
+ManifestVersion: 1.10.0

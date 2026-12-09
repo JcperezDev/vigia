@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad · Vigia</title>
+<meta name="description" content="Qué datos usa Vigia: datos de uso anónimos que puedes apagar. Sin cuentas, anuncios ni analítica.">
+<meta name="theme-color" content="#0c1016">
+<link rel="canonical" href="https://vigiaos.vercel.app/privacidad.html">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="doc-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/><path class="lid" d="M12 3 20 7.5 12 12 4 7.5Z"/></symbol>
+</svg>
+<header class="top scrolled">
+  <a class="brand" href="./" aria-label="Vigia"><svg><use href="#i-logo"/></svg>Vigia</a>
+  <label class="lang">
+    <span class="sr">Idioma</span>
+    <select id="lang">
+      <option value="es">ES · Español</option>
+      <option value="en">EN · English</option>
+      <option value="pt">PT · Português</option>
+      <option value="fr">FR · Français</option>
+      <option value="de">DE · Deutsch</option>
+    </select>
+  </label>
+</header>
+<main id="main">
+<article class="doc" lang="es" data-title="Privacidad · Vigia">
+  <a class="back" href="./">← Volver al inicio</a>
+  <h1>Privacidad</h1>
+  <p class="upd">Actualizado el 25 de noviembre de 2026</p>
+<p class="short">Vigia envía datos de uso anónimos, y los apagas cuando quieras. No hay cuentas, anuncios ni analítica.</p>
+<h2>La app</h2>
+<ul>
+<li>Trabaja en tu PC. Nunca envía tus archivos, tus carpetas, lo que tienes instalado, tu nombre de usuario ni el nombre de tu PC.</li>
+<li><strong>Datos de uso</strong> (viene encendido; se apaga en Configuración › Datos de uso): una vez al día manda qué pantallas y funciones usaste, cuántas veces y cuánto tiempo tuviste la app abierta, si la abriste como administrador, tu versión de Windows, la versión de Vigia y tu idioma. Si la app falla o se cierra sola, manda el error, y así se arregla; ese texto pasa por un filtro que tapa tu usuario, tu PC y cualquier ruta. Va con un número al azar de la instalación, para no contar diez veces el mismo PC: no dice quién eres. En Configuración › Datos de uso, el botón «Ver» te enseña lo que saldría de tu PC, palabra por palabra. Apagado no se cuenta ni se guarda nada, y se borra lo que estuviera esperando.</li>
+<li>Por su cuenta, se conecta a internet solo para esto: enviar los datos de uso si están encendidos, preguntar a GitHub si hay versión nueva (se puede apagar en Configuración), bajar la actualización que aceptas y leer de GitHub los enlaces de la página «Apoya Vigia». Si pides la ISO oficial, abre la página de Microsoft.</li>
+<li>En Red, al entrar (como mucho una vez cada media hora) o cuando pulsas «Medir mi red»: se bajan y suben datos de prueba con el servidor de velocidad de Cloudflare (unos 16 s; gasta datos según tu velocidad, como mucho 300 MB) y probar los DNS manda paquetes pequeños a esos servidores públicos. No se envía nada tuyo; ellos ven tu IP, como cualquier web que visitas.</li>
+<li>En Drivers, solo cuando tú lo pulsas: «Buscar actualizaciones» pregunta a la web de NVIDIA o de AMD la última versión para tu gráfica o tu chipset (se envía el modelo de la gráfica, nada tuyo). «Descargar e instalar» baja el instalador oficial desde la web de la marca, comprueba su firma y lo abre; no se envía nada más.</li>
+<li>Las copias de seguridad y los registros se quedan en tu PC, en <code>%LOCALAPPDATA%\Vigia</code>. Si desinstalas, puedes borrar esa carpeta.</li>
+</ul>
+<h2>Esta web</h2>
+<ul>
+<li>No usa cookies ni analítica. Solo recuerda el idioma que eliges, guardado en tu navegador. Se borra al limpiar los datos del sitio.</li>
+<li>Pregunta a GitHub cuál es la última versión para mostrar el número. En esa consulta GitHub ve tu IP, como en cualquier visita.</li>
+<li>La aloja Vercel, que guarda registros técnicos (IP, fecha y página) para servirla y protegerla.</li>
+</ul>
+<h2>Otros servicios</h2>
+<p>Los datos de uso se guardan en una base de datos de Supabase (servidores en Estados Unidos) a la que la app solo puede escribir: con la clave que lleva dentro no se puede leer ni borrar lo enviado. Las descargas y los reportes van por GitHub y las donaciones por PayPal. Cada uno tiene su propia política: <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.paypal.com/legalhub/paypal/privacy-full">PayPal</a>, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, <a href="https://supabase.com/privacy">Supabase</a>.</p>
+<h2>Contacto</h2>
+<p>Para cualquier duda, abre un <a href="https://github.com/JcperezDev/vigia/issues">issue en GitHub</a>.</p>
+</article>
+<article class="doc" lang="en" data-title="Privacy · Vigia" hidden>
+  <a class="back" href="./">← Back to home</a>
+  <h1>Privacy</h1>
+  <p class="upd">Updated November 25, 2026</p>
+<p class="short">Vigia sends anonymous usage data, and you can turn it off whenever you like. No accounts, no ads, no analytics.</p>
+<h2>The app</h2>
+<ul>
+<li>It runs on your PC. It never sends your files, your folders, what you have installed, your user name or your PC name.</li>
+<li><strong>Usage data</strong> (on by default; turn it off in Settings › Usage data): once a day it sends which screens and features you used, how many times and how long you had the app open, whether you opened it as administrator, your Windows version, the Vigia version and your language. If the app fails or closes on its own, it sends the error so it can be fixed; that text goes through a filter that hides your user name, your PC name and any path. It travels with a random number for the installation, so the same PC isn’t counted ten times: it doesn’t say who you are. In Settings › Usage data, the “Show” button displays exactly what would leave your PC, word for word. When it’s off, nothing is counted or stored, and anything waiting is deleted.</li>
+<li>On its own, it only goes online to send the usage data when it’s on, ask GitHub whether there’s a new version (you can turn that off in Settings), download the update you accept, and read from GitHub the links on the “Support Vigia” page. If you ask for the official ISO, it opens Microsoft’s page.</li>
+<li>In Network, when you open it (at most once every half hour) or when you press “Test my network”: test data is downloaded and uploaded with Cloudflare’s speed server (about 16 s; it uses data depending on your speed, 300 MB at most), and testing DNS sends small packets to those public servers. Nothing of yours is sent; they see your IP, like any website you visit.</li>
+<li>In Drivers, only when you press it: “Check for updates” asks the NVIDIA or AMD website for the latest version for your graphics card or chipset (the graphics model is sent, nothing about you). “Download and install” downloads the official installer from the brand’s website, checks its signature and opens it; nothing else is sent.</li>
+<li>Backups and logs stay on your PC, in <code>%LOCALAPPDATA%\Vigia</code>. If you uninstall, you can delete that folder.</li>
+</ul>
+<h2>This website</h2>
+<ul>
+<li>No cookies, no analytics. It only remembers the language you pick, stored in your browser. Clearing the site data removes it.</li>
+<li>It asks GitHub for the latest version to show the number. GitHub sees your IP for that request, as with any visit.</li>
+<li>It’s hosted on Vercel, which keeps technical logs (IP, time and page) to serve and protect it.</li>
+</ul>
+<h2>Other services</h2>
+<p>Usage data is stored in a Supabase database (servers in the United States) that the app can only write to: with the key inside the app it cannot read or delete what was sent. Downloads and bug reports go through GitHub, donations through PayPal. Each has its own policy: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.paypal.com/legalhub/paypal/privacy-full">PayPal</a>, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, <a href="https://supabase.com/privacy">Supabase</a>.</p>
+<h2>Contact</h2>
+<p>For any question, open an <a href="https://github.com/JcperezDev/vigia/issues">issue on GitHub</a>.</p>
+</article>
+<article class="doc" lang="pt" data-title="Privacidade · Vigia" hidden>
+  <a class="back" href="./">← Voltar ao início</a>
+  <h1>Privacidade</h1>
+  <p class="upd">Atualizado em 25 de novembro de 2026</p>
+<p class="short">O Vigia envia dados de uso anônimos, e você desliga quando quiser. Sem contas, anúncios nem analytics.</p>
+<h2>O app</h2>
+<ul>
+<li>Funciona no seu PC. Nunca envia seus arquivos, suas pastas, o que você tem instalado, seu nome de usuário nem o nome do seu PC.</li>
+<li><strong>Dados de uso</strong> (já vem ligado; desliga em Ajustes › Dados de uso): uma vez por dia envia quais telas e funções você usou, quantas vezes e quanto tempo deixou o app aberto, se abriu como administrador, sua versão do Windows, a versão do Vigia e seu idioma. Se o app falhar ou fechar sozinho, envia o erro, e assim ele é corrigido; esse texto passa por um filtro que esconde seu usuário, seu PC e qualquer caminho. Vai com um número aleatório da instalação, para não contar dez vezes o mesmo PC: não diz quem você é. Em Ajustes › Dados de uso, o botão “Ver” mostra o que sairia do seu PC, palavra por palavra. Desligado, nada é contado nem guardado, e o que estava esperando é apagado.</li>
+<li>Por conta própria, só se conecta à internet para enviar os dados de uso se estiverem ligados, perguntar ao GitHub se há versão nova (dá para desligar em Ajustes), baixar a atualização que você aceita e ler do GitHub os links da página “Apoie o Vigia”. Se você pedir a ISO oficial, ele abre a página da Microsoft.</li>
+<li>Em Rede, ao entrar (no máximo uma vez a cada meia hora) ou quando você toca em “Medir minha rede”: dados de teste são baixados e enviados com o servidor de velocidade da Cloudflare (uns 16 s; gasta dados conforme a sua velocidade, no máximo 300 MB) e testar DNS manda pacotes pequenos para esses servidores públicos. Nada seu é enviado; eles veem seu IP, como qualquer site que você visita.</li>
+<li>Em Drivers, só quando você toca: “Procurar atualizações” pergunta ao site da NVIDIA ou da AMD a última versão para sua placa de vídeo ou chipset (vai o modelo da placa, nada seu). “Baixar e instalar” baixa o instalador oficial do site da marca, confere a assinatura e o abre; nada mais é enviado.</li>
+<li>Os backups e registros ficam no seu PC, em <code>%LOCALAPPDATA%\Vigia</code>. Se desinstalar, pode apagar essa pasta.</li>
+</ul>
+<h2>Este site</h2>
+<ul>
+<li>Sem cookies nem analytics. Só lembra o idioma que você escolhe, salvo no seu navegador. Limpar os dados do site apaga isso.</li>
+<li>Pergunta ao GitHub qual é a última versão para mostrar o número. Nessa consulta o GitHub vê seu IP, como em qualquer visita.</li>
+<li>É hospedado na Vercel, que guarda registros técnicos (IP, data e página) para servir e proteger o site.</li>
+</ul>
+<h2>Outros serviços</h2>
+<p>Os dados de uso ficam em um banco de dados do Supabase (servidores nos Estados Unidos) no qual o app só pode escrever: com a chave que ele carrega não é possível ler nem apagar o que foi enviado. Downloads e relatos de erro passam pelo GitHub, e doações pelo PayPal. Cada um tem sua política: <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.paypal.com/legalhub/paypal/privacy-full">PayPal</a>, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, <a href="https://supabase.com/privacy">Supabase</a>.</p>
+<h2>Contato</h2>
+<p>Para qualquer dúvida, abra uma <a href="https://github.com/JcperezDev/vigia/issues">issue no GitHub</a>.</p>
+</article>
+<article class="doc" lang="fr" data-title="Confidentialité · Vigia" hidden>
+  <a class="back" href="./">← Retour à l’accueil</a>
+  <h1>Confidentialité</h1>
+  <p class="upd">Mis à jour le 25 novembre 2026</p>
+<p class="short">Vigia envoie des données d’usage anonymes, et vous pouvez les désactiver. Pas de compte, pas de pub, pas de mesure d’audience.</p>
+<h2>L’application</h2>
+<ul>
+<li>Elle tourne sur votre PC. Elle n’envoie jamais vos fichiers, vos dossiers, la liste de vos programmes, votre nom d’utilisateur ni le nom de votre PC.</li>
+<li><strong>Données d’usage</strong> (activé au départ ; désactivable dans Réglages › Données d’usage) : une fois par jour, l’app envoie quels écrans et quelles fonctions vous avez utilisés, combien de fois et combien de temps vous l’avez laissée ouverte, si vous l’avez ouverte en administrateur, votre version de Windows, la version de Vigia et votre langue. Si l’app plante ou se ferme seule, elle envoie l’erreur, et c’est ainsi qu’elle est corrigée ; ce texte passe par un filtre qui masque votre utilisateur, votre PC et tout chemin. Le tout part avec un numéro au hasard de l’installation, pour ne pas compter dix fois le même PC : il ne dit pas qui vous êtes. Dans Réglages › Données d’usage, le bouton « Voir » affiche ce qui sortirait de votre PC, mot pour mot. Désactivé, rien n’est compté ni conservé, et ce qui attendait est supprimé.</li>
+<li>D’elle-même, elle ne se connecte à internet que pour envoyer les données d’usage si elles sont activées, demander à GitHub s’il y a une nouvelle version (désactivable dans Réglages), télécharger la mise à jour que vous acceptez et lire sur GitHub les liens de la page « Soutenir Vigia ». Si vous demandez l’ISO officielle, elle ouvre la page de Microsoft.</li>
+<li>Dans Réseau, à l’ouverture (au plus une fois par demi-heure) ou quand vous cliquez sur « Mesurer mon réseau » : des données de test sont téléchargées et envoyées avec le serveur de débit de Cloudflare (16 s environ ; consomme des données selon votre débit, 300 Mo au maximum) et tester les DNS envoie de petits paquets à ces serveurs publics. Rien de vous n’est envoyé ; ils voient votre IP, comme tout site que vous visitez.</li>
+<li>Dans Drivers, seulement quand vous cliquez : « Rechercher des mises à jour » demande au site de NVIDIA ou d’AMD la dernière version pour votre carte graphique ou votre chipset (le modèle de la carte est envoyé, rien sur vous). « Télécharger et installer » télécharge l’installateur officiel depuis le site de la marque, vérifie sa signature et l’ouvre ; rien d’autre n’est envoyé.</li>
+<li>Les sauvegardes et journaux restent sur votre PC, dans <code>%LOCALAPPDATA%\Vigia</code>. Après désinstallation, vous pouvez supprimer ce dossier.</li>
+</ul>
+<h2>Ce site</h2>
+<ul>
+<li>Pas de cookies ni de mesure d’audience. Il retient seulement la langue choisie, dans votre navigateur. Effacer les données du site la supprime.</li>
+<li>Il demande à GitHub la dernière version pour afficher le numéro. GitHub voit votre IP pour cette requête, comme pour toute visite.</li>
+<li>Il est hébergé par Vercel, qui conserve des journaux techniques (IP, date et page) pour le servir et le protéger.</li>
+</ul>
+<h2>Autres services</h2>
+<p>Les données d’usage sont conservées dans une base de données Supabase (serveurs aux États-Unis) où l’app peut seulement écrire : avec la clé qu’elle contient, impossible de lire ou de supprimer ce qui a été envoyé. Les téléchargements et rapports de bugs passent par GitHub, les dons par PayPal. Chacun a sa propre politique : <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.paypal.com/legalhub/paypal/privacy-full">PayPal</a>, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, <a href="https://supabase.com/privacy">Supabase</a>.</p>
+<h2>Contact</h2>
+<p>Pour toute question, ouvrez une <a href="https://github.com/JcperezDev/vigia/issues">issue sur GitHub</a>.</p>
+</article>
+<article class="doc" lang="de" data-title="Datenschutz · Vigia" hidden>
+  <a class="back" href="./">← Zur Startseite</a>
+  <h1>Datenschutz</h1>
+  <p class="upd">Aktualisiert am 25. November 2026</p>
+<p class="short">Vigia sendet anonyme Nutzungsdaten, und du kannst sie abschalten. Kein Konto, keine Werbung, keine Analyse.</p>
+<h2>Die App</h2>
+<ul>
+<li>Sie läuft auf deinem PC. Sie sendet niemals deine Dateien, deine Ordner, die Liste deiner Programme, deinen Benutzernamen oder den Namen deines PCs.</li>
+<li><strong>Nutzungsdaten</strong> (ist eingeschaltet; abschaltbar in Einstellungen › Nutzungsdaten): Einmal am Tag sendet die App, welche Bildschirme und Funktionen du benutzt hast, wie oft und wie lange sie offen war, ob du sie als Administrator geöffnet hast, deine Windows-Version, die Vigia-Version und deine Sprache. Wenn die App abstürzt oder sich von selbst schließt, sendet sie den Fehler, damit er behoben wird; dieser Text läuft durch einen Filter, der deinen Benutzer, deinen PC und jeden Pfad abdeckt. Alles geht mit einer Zufallsnummer der Installation, damit derselbe PC nicht zehnmal gezählt wird: Sie sagt nicht, wer du bist. In Einstellungen › Nutzungsdaten zeigt die Schaltfläche „Zeigen“ Wort für Wort, was deinen PC verlassen würde. Ausgeschaltet wird nichts gezählt und nichts gespeichert, und was wartete, wird gelöscht.</li>
+<li>Von sich aus geht sie nur ins Internet, um die Nutzungsdaten zu senden, wenn sie eingeschaltet sind, bei GitHub nach einer neuen Version zu fragen (in den Einstellungen abschaltbar), das Update zu laden, dem du zustimmst, und die Links der Seite „Vigia unterstützen“ von GitHub zu lesen. Wenn du die offizielle ISO willst, öffnet sie die Seite von Microsoft.</li>
+<li>Unter Netzwerk, beim Öffnen (höchstens einmal pro halbe Stunde) oder wenn du „Netzwerk messen“ drückst: Etwa 16 s lang werden Testdaten vom Geschwindigkeitsserver von Cloudflare herunter- und hochgeladen (verbraucht je nach Geschwindigkeit Daten, höchstens 300 MB), und DNS testen schickt kleine Pakete an diese öffentlichen Server. Von dir wird nichts gesendet; sie sehen deine IP, wie jede Website, die du besuchst.</li>
+<li>Unter Drivers, nur wenn du drückst: „Nach Updates suchen“ fragt bei der NVIDIA- oder AMD-Website die neueste Version für deine Grafikkarte oder deinen Chipsatz ab (gesendet wird das Grafikmodell, nichts über dich). „Herunterladen und installieren“ lädt den offiziellen Installer von der Website der Marke, prüft die Signatur und öffnet ihn; sonst wird nichts gesendet.</li>
+<li>Sicherungen und Protokolle bleiben auf deinem PC, in <code>%LOCALAPPDATA%\Vigia</code>. Nach dem Deinstallieren kannst du den Ordner löschen.</li>
+</ul>
+<h2>Diese Website</h2>
+<ul>
+<li>Keine Cookies, keine Analyse. Sie merkt sich nur die gewählte Sprache in deinem Browser. Wenn du die Websitedaten löschst, ist sie weg.</li>
+<li>Sie fragt GitHub nach der neuesten Version, um die Nummer anzuzeigen. GitHub sieht dabei deine IP, wie bei jedem Besuch.</li>
+<li>Gehostet wird sie bei Vercel, das technische Protokolle (IP, Zeit und Seite) speichert, um sie auszuliefern und zu schützen.</li>
+</ul>
+<h2>Andere Dienste</h2>
+<p>Die Nutzungsdaten liegen in einer Supabase-Datenbank (Server in den USA), in die die App nur schreiben kann: Mit dem Schlüssel in der App lässt sich das Gesendete nicht lesen und nicht löschen. Downloads und Fehlerberichte laufen über GitHub, Spenden über PayPal. Jeder hat eigene Regeln: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.paypal.com/legalhub/paypal/privacy-full">PayPal</a>, <a href="https://vercel.com/legal/privacy-policy">Vercel</a>, <a href="https://supabase.com/privacy">Supabase</a>.</p>
+<h2>Kontakt</h2>
+<p>Bei Fragen öffne ein <a href="https://github.com/JcperezDev/vigia/issues">Issue auf GitHub</a>.</p>
+</article>
+</main>
+<footer>
+  <div class="ft-brand">
+    <span class="brand"><svg><use href="#i-logo"/></svg>Vigia</span>
+    <p data-f="fTag">Optimiza tu PC de verdad. Nada a tus espaldas.</p>
+    <p class="ft-lic"><a href="https://github.com/JcperezDev/vigia/blob/main/LICENSE" data-f="fLic">Licencia GPL-3.0</a><span data-f="fOpen">, con el código a la vista</span>
+      <svg class="do" viewBox="0 0 30 20" role="img" aria-label="República Dominicana"><title>República Dominicana</title><rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002d62"/><rect x="17" width="13" height="8" fill="#ce1126"/><rect y="12" width="13" height="8" fill="#ce1126"/><rect x="17" y="12" width="13" height="8" fill="#002d62"/></svg>
+    </p>
+  </div>
+  <nav class="ft-col">
+    <h3 data-f="fcProd">Programa</h3>
+    <a href="index.html#instalar" data-f="fInst">Instalar</a>
+    <a href="https://github.com/JcperezDev/vigia/releases/latest" data-f="fLast">Última versión</a>
+    <a href="https://github.com/JcperezDev/vigia/releases" data-f="fRel">Todas las versiones</a>
+    <a href="index.html#what" data-f="fWhat">Qué cambia en tu PC</a>
+  </nav>
+  <nav class="ft-col">
+    <h3 data-f="fcLearn">Saber más</h3>
+    <a href="index.html#seguro" data-f="fSafe">¿Es seguro?</a>
+    <a href="index.html#backups" data-f="fBack">Copias de seguridad</a>
+    <a href="privacidad.html" data-f="fPriv">Privacidad</a>
+    <a href="legal.html" data-f="fLegal">Aviso legal</a>
+  </nav>
+  <nav class="ft-col">
+    <h3 data-f="fcComm">Gente</h3>
+    <a href="https://github.com/JcperezDev/vigia">GitHub</a>
+    <a href="https://github.com/JcperezDev/vigia/issues/new?labels=bug" data-f="fBug">Contar un fallo</a>
+    <a href="https://github.com/JcperezDev/vigia/issues/new?labels=idea" data-f="fIdea">Pedir algo</a>
+    <a href="https://www.paypal.com/donate/?hosted_button_id=6N3GP8FABMQ9U" data-f="fDon">Apoyar el proyecto</a>
+  </nav>
+</footer>
+<script src="doc.js" defer></script>
+</body>
+</html>

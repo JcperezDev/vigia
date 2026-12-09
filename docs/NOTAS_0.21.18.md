@@ -1,0 +1,5 @@
+- **Nuevo, salud de discos sin servicio.** Discos: la salud y la temperatura de cada disco se leen directamente de Windows, aunque el servicio de sensores no esté activo y sin permisos de administrador. Distingue dos discos del mismo modelo y avisa si un disco informa de un fallo grave o de errores sin corregir.
+- **Nuevo, BIOS al máximo.** BIOS: «Dejarla al máximo» activa lo que da rendimiento sin overclock (perfil EXPO/XMP de la RAM, Resizable BAR, Above 4G y Memory Context Restore), con los riesgos explicados y una copia antes. Si tu placa no deja cambiarlo desde Windows, te dice la ruta exacta en la BIOS.
+- **Mejora, BIOS.** BIOS: «Solo los que se pueden cambiar» viene marcado de entrada.
+- **Nuevo, pantalla en la placa base.** Sugerencias: avisa si una pantalla está enchufada a la placa base teniendo tarjeta gráfica, y te dice cómo pasarla a la tarjeta.
+- **Puente sin cambios.** El instalador (Vigia-Setup.exe) es el mismo de la 0.21.17, con la misma huella.

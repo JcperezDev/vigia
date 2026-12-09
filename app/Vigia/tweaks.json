@@ -1,0 +1,3221 @@
+[
+  {
+    "id": "power-ultimate",
+    "protect": ["laptop"],
+    "tested": true,
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Plan de energía de Vigia",
+    "detail": "Crea el plan «Vigia»: enchufado, el procesador no baja del 100 % aunque no haga nada. Más consumo y temperatura en reposo; el plan Equilibrado ya sube de velocidad al instante en la mayoría de PCs. Tu plan de antes vuelve con «Deshacer».",
+    "source": "",
+    "ops": [
+      {
+        "special": "power-ultimate"
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "hyperv-off",
+    "needs": "hyperv",
+    "tested": true,
+    "group": "Rendimiento",
+    "risk": "medio",
+    "reboot": true,
+    "title": "Que Hyper-V no arranque con Windows",
+    "detail": "Con Hyper-V encendido, Windows corre encima de un hipervisor y eso le resta algo de rendimiento al PC, sobre todo en juegos. Esto no desinstala nada: solo le dice al arranque que no lo cargue, y «Deshacer» lo devuelve como estaba. Hace falta reiniciar para que cambie, en los dos sentidos.",
+    "ask": "Si usas máquinas virtuales, WSL, Docker, Entorno aislado o el subsistema de Android, no arrancarán hasta que lo deshagas. Vigia no te deja apagarlo si ya tienes alguna de esas cosas o si la integridad de memoria de Windows está encendida.",
+    "source": "https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v",
+    "ops": [
+      {
+        "special": "hyperv-off"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "mmcss-games",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Prioridad alta para juegos",
+    "detail": "Sube la prioridad de la tarea «Games» del programador multimedia de Windows. Solo afecta a los juegos que se registran en ese servicio (pocos lo hacen); en los demás no cambia nada. Microsoft indica que «GPU Priority» aún no se usa.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "GPU Priority",
+        "type": "dword",
+        "value": 8
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "Priority",
+        "type": "dword",
+        "value": 6
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "Scheduling Category",
+        "type": "string",
+        "value": "High"
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "SFIO Priority",
+        "type": "string",
+        "value": "High"
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "responsiveness",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Sin reserva de CPU para tareas de fondo",
+    "detail": "Retirado: según Microsoft, SystemResponsiveness por debajo de 10 se trata como 20 (el valor de siempre), así que ponerlo en 0 no cambia nada. Si Vigia lo aplicó antes, se deshace solo.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "NetworkThrottlingIndex",
+        "type": "dword",
+        "value": 4294967295
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "SystemResponsiveness",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "deprecated",
+    "retired": true
+  },
+  {
+    "id": "priority-separation",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Más tiempo de CPU para la ventana activa",
+    "detail": "Cambia cómo reparte Windows el tiempo de procesador entre la ventana activa y el resto. No hay mediciones públicas que muestren mejora en juegos.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+        "name": "Win32PrioritySeparation",
+        "type": "dword",
+        "value": 22
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "svchost-split",
+    "group": "Memoria",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Agrupar los servicios de Windows",
+    "detail": "Retirado: agrupa servicios en menos procesos para que la RAM parezca más baja, pero Microsoft los separa a propósito para que un fallo no tumbe a los demás. Si Vigia lo aplicó antes, se deshace solo.",
+    "source": "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "type": "dword",
+        "value": "$ramKB"
+      }
+    ],
+    "status": "deprecated",
+    "retired": true
+  },
+  {
+    "id": "hibernate-off",
+    "protect": ["laptop"],
+    "group": "Almacenamiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Apagar la hibernación",
+    "detail": "Borra el archivo de hibernación (hiberfil.sys) y libera ese espacio en C:. A cambio no puedes hibernar y se apaga el inicio rápido de Windows, así que el arranque en frío puede tardar un poco más.",
+    "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation",
+    "ops": [
+      {
+        "special": "hibernate-off"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "game-dvr-off",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Apagar la grabación de fondo de Xbox",
+    "detail": "Game DVR graba los últimos segundos de juego todo el tiempo. Apagado, la barra de juegos sigue funcionando.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\System\\GameConfigStore",
+        "name": "GameDVR_Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AppCaptureEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+        "name": "AllowGameDVR",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "background-apps",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Apps de la Tienda sin trabajo de fondo",
+    "detail": "Las apps de Microsoft Store dejan de ejecutarse cuando no están abiertas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+        "name": "GlobalUserDisabled",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "BackgroundAppGlobalToggle",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "transparency-off",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Quitar la transparencia de Windows",
+    "detail": "La barra de tareas y los menús dejan de difuminar el fondo. Menos trabajo para la GPU en el escritorio.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "EnableTransparency",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "mouse-raw",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Ratón sin aceleración",
+    "detail": "Quita «Mejorar la precisión del puntero» (la aceleración del ratón de Windows): la misma distancia de mano mueve siempre lo mismo. Los juegos que leen el ratón con Raw Input ya la ignoran; esto cambia el escritorio y los juegos que no lo usan.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/taking-advantage-of-high-dpi-mouse-movement",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseSpeed",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseThreshold1",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseThreshold2",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "SmoothMouseXCurve",
+        "type": "binary",
+        "value": "0000000000000000C0CC0C0000000000809919000000000040662600000000000033330000000000"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "SmoothMouseYCurve",
+        "type": "binary",
+        "value": "0000000000000000000038000000000000007000000000000000A800000000000000E00000000000"
+      },
+      {
+        "special": "mouse-refresh",
+        "post": true
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "accessibility-keys",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin atajos de accesibilidad en mitad de la partida",
+    "detail": "Pulsar Mayús cinco veces ya no abre «Teclas especiales». Lo mismo con teclas filtro, alternancia y teclas de ratón.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+        "name": "Flags",
+        "type": "string",
+        "value": "506"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
+        "name": "Flags",
+        "type": "string",
+        "value": "122"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
+        "name": "Flags",
+        "type": "string",
+        "value": "58"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Accessibility\\MouseKeys",
+        "name": "Flags",
+        "type": "string",
+        "value": "0"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "input-queue",
+    "retired": true,
+    "group": "Ratón y teclado",
+    "risk": "medio",
+    "reboot": true,
+    "title": "Cola corta de ratón y teclado",
+    "detail": "Baja el búfer de entrada de 100 a 20 eventos. Con ratones de 4000-8000 Hz puede perder movimientos: pruébalo antes.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters",
+        "name": "MouseDataQueueSize",
+        "type": "dword",
+        "value": 20
+      },
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters",
+        "name": "KeyboardDataQueueSize",
+        "type": "dword",
+        "value": 20
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "shutdown-fast",
+    "retired": true,
+    "tested": true,
+    "group": "Windows",
+    "risk": "medio",
+    "reboot": false,
+    "title": "Cerrar programas colgados sin esperar",
+    "detail": "Menús sin retardo y apagado más rápido. Al apagar, los programas que no respondan se cierran solos: guarda antes.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "MenuShowDelay",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "WaitToKillAppTimeout",
+        "type": "string",
+        "value": "5000"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "HungAppTimeout",
+        "type": "string",
+        "value": "4000"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "AutoEndTasks",
+        "type": "string",
+        "value": "1"
+      },
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control",
+        "name": "WaitToKillServiceTimeout",
+        "type": "string",
+        "value": "2000"
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "end-task",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "«Finalizar tarea» en la barra de tareas",
+    "detail": "Clic derecho sobre un programa en la barra de tareas para cerrarlo aunque esté colgado.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+        "name": "TaskbarEndTask",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "suggestions-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin anuncios ni apps sugeridas",
+    "detail": "Windows deja de instalar apps promocionadas y de mostrar sugerencias en Inicio y en Configuración.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "ContentDeliveryAllowed",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "OemPreInstalledAppsEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "PreInstalledAppsEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SilentInstalledAppsEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-310093Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-314559Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338387Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableWindowsConsumerFeatures",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "telemetry-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Telemetría de Windows al mínimo",
+    "detail": "Privacidad, no rendimiento: pide a Windows enviar el mínimo de datos de diagnóstico y apaga el servicio que los envía. En Home y Pro Windows sigue enviando los datos obligatorios; solo Enterprise y Education llegan a cero.",
+    "source": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowTelemetry",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "svc": "DiagTrack",
+        "start": 4
+      },
+      {
+        "svc": "dmwappushservice",
+        "start": 4
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "telemetry-tasks",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Tareas programadas de recogida de datos",
+    "detail": "Desactiva seis tareas que analizan compatibilidad, uso de USB y discos para enviarlo a Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "task": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+        "enabled": false
+      },
+      {
+        "task": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+        "enabled": false
+      },
+      {
+        "task": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+        "enabled": false
+      },
+      {
+        "task": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+        "enabled": false
+      },
+      {
+        "task": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+        "enabled": false
+      },
+      {
+        "task": "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+        "enabled": false
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "activity-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin historial de actividad",
+    "detail": "Windows deja de guardar y subir la lista de lo que abres (historial de actividad). No toca la ubicación.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableActivityFeed",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "PublishUserActivities",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "UploadUserActivities",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "location-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Apagar la ubicación de Windows",
+    "detail": "Ninguna app ni Windows puede usar tu ubicación. Deja de funcionar «Encontrar mi dispositivo», la zona horaria automática y las apps que la usan (mapas, tiempo). Se vuelve a encender en Configuración > Privacidad > Ubicación o con «Deshacer».",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
+        "name": "Value",
+        "type": "string",
+        "value": "Deny"
+      },
+      {
+        "svc": "lfsvc",
+        "start": 4
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "services-unused",
+    "group": "Servicios",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Servicios que casi nadie usa",
+    "detail": "Retirado: apagaba diez servicios de una vez, entre ellos los de informes de errores y compatibilidad que sirven para diagnosticar. Los servicios en «Manual» no gastan nada mientras no se usan. Si Vigia lo aplicó antes, se deshace solo.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "Fax",
+        "start": 4
+      },
+      {
+        "svc": "RemoteRegistry",
+        "start": 4
+      },
+      {
+        "svc": "MapsBroker",
+        "start": 4
+      },
+      {
+        "svc": "GraphicsPerfSvc",
+        "start": 4
+      },
+      {
+        "svc": "WerSvc",
+        "start": 4
+      },
+      {
+        "svc": "PcaSvc",
+        "start": 4
+      },
+      {
+        "svc": "Wecsvc",
+        "start": 4
+      },
+      {
+        "svc": "WMPNetworkSvc",
+        "start": 4
+      },
+      {
+        "svc": "NetTcpPortSharing",
+        "start": 4
+      },
+      {
+        "svc": "TrkWks",
+        "start": 4
+      }
+    ],
+    "status": "deprecated",
+    "retired": true
+  },
+  {
+    "id": "print-off",
+    "group": "Servicios",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Apagar la impresión",
+    "detail": "Para la cola de impresión si no tienes impresora. También deja de funcionar «Imprimir a PDF». Cierra la puerta a fallos tipo PrintNightmare.",
+    "source": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-34527",
+    "ops": [
+      {
+        "svc": "Spooler",
+        "start": 4
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "services-xbox",
+    "retired": true,
+    "tested": true,
+    "group": "Servicios",
+    "risk": "medio",
+    "reboot": true,
+    "title": "Servicios de Xbox",
+    "detail": "Fortnite y Steam no los usan. Rompe Xbox Game Pass, los logros de Xbox y Minecraft de la Tienda.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "XblAuthManager",
+        "start": 4
+      },
+      {
+        "svc": "XblGameSave",
+        "start": 4
+      },
+      {
+        "svc": "XboxNetApiSvc",
+        "start": 4
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "search-off",
+    "retired": true,
+    "tested": true,
+    "group": "Servicios",
+    "risk": "medio",
+    "reboot": true,
+    "title": "Indexador de búsqueda",
+    "detail": "Menos lecturas de disco en segundo plano. A cambio, buscar en Inicio y en el Explorador es mucho más lento.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "WSearch",
+        "start": 4
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "update-control",
+    "protect": ["update"],
+    "group": "Actualizaciones",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Windows Update no reinicia con la sesión abierta",
+    "detail": "Windows espera a que cierres sesión para reiniciar tras una actualización. Las actualizaciones (también las de drivers) siguen llegando igual.",
+    "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+        "name": "NoAutoRebootWithLoggedOnUsers",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "wu-drivers-off",
+    "protect": ["update"],
+    "group": "Actualizaciones",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Windows Update sin drivers",
+    "detail": "Windows Update deja de instalar CUALQUIER driver (gráfica, sonido, red, chipset, Bluetooth…), no solo el de la gráfica. Los tendrás que actualizar tú desde la web del fabricante. Útil solo si Windows te cambia un driver que funcionaba; por defecto, mejor no.",
+    "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+        "name": "ExcludeWUDriversInQualityUpdate",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "gpu-high",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Juegos en la tarjeta gráfica potente",
+    "detail": "Pide a Windows la tarjeta gráfica de alto rendimiento para todos los programas. Solo sirve en equipos con dos tarjetas (gráfica integrada y dedicada, típico en portátiles); con una sola no aplica. Lo que elijas por juego en Configuración > Sistema > Pantalla > Gráficos manda sobre esto.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+        "name": "DirectXUserGlobalSettings",
+        "kv": "GpuPreference",
+        "value": "2"
+      }
+    ],
+    "status": "experimental",
+    "needs": "multi-gpu"
+  },
+  {
+    "id": "windowed-opt",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Optimizaciones para juegos en ventana",
+    "detail": "Los juegos en ventana sin bordes van con la misma latencia que en pantalla completa. Es la opción de Windows 11 en Pantalla > Gráficos.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+        "name": "DirectXUserGlobalSettings",
+        "kv": "SwapEffectUpgradeEnable",
+        "value": "1"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "hags",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Programación de GPU acelerada por hardware",
+    "detail": "La tarjeta gráfica organiza su propia memoria de vídeo en vez de Windows. Hace falta para la generación de fotogramas de DLSS; fuera de eso, el efecto depende de la tarjeta y del driver: a veces no cambia nada y con algunos drivers da tirones. Si la tarjeta o el driver no lo soportan, Windows lo ignora.",
+    "source": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "name": "HwSchMode",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "game-mode",
+    "alt": [[{"reg": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "type": "dword", "value": 1, "absent": 1}]],
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Modo juego de Windows",
+    "detail": "Mientras juegas, Windows no instala actualizaciones ni reinicia, y da prioridad al juego.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\GameBar",
+        "name": "AutoGameModeEnabled",
+        "type": "dword",
+        "value": 1,
+        "absent": 1
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\GameBar",
+        "name": "AllowAutoGameMode",
+        "type": "dword",
+        "value": 1,
+        "absent": 1
+      }
+    ],
+    "status": "recommended"
+  },
+  {
+    "id": "animations-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Menos animaciones de Windows",
+    "detail": "Quita las animaciones al abrir, minimizar y en la barra de tareas. Las letras siguen suavizadas. Se nota al volver a entrar en la sesión.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+        "name": "VisualFXSetting",
+        "type": "dword",
+        "value": 3
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+        "name": "MinAnimate",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAnimations",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "FontSmoothing",
+        "type": "string",
+        "value": "2"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "startup-delay",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Programas de inicio sin espera",
+    "detail": "Quita la espera que hace Windows antes de abrir los programas de inicio. Son valores no documentados por Microsoft: el escritorio puede tardar más en responder si muchos programas arrancan a la vez.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+        "name": "StartupDelayInMSec",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+        "name": "WaitForIdleState",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "boot-info",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Ver qué hace Windows al encender y apagar",
+    "detail": "En vez de «Espere», Windows dice qué está cargando. Sirve para ver dónde se traba.",
+    "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/enable-verbose-startup-shutdown-logon-logoff-status-messages",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "name": "VerboseStatus",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "smb1-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Apagar el servidor SMB1 (compartir archivos antiguo)",
+    "detail": "Protocolo de los 90 que usó WannaCry. Este ajuste apaga el servidor SMB1; el cliente es parte del componente «Compatibilidad con SMB 1.0/CIFS» de Windows y Vigia te dice si sigue instalado. Solo lo necesitan NAS o impresoras muy viejas.",
+    "source": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+        "name": "SMB1",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "recommended"
+  },
+  {
+    "id": "llmnr-off",
+    "group": "Red",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No preguntar nombres a toda la red local (LLMNR)",
+    "detail": "Cuando un nombre no está en el DNS, Windows lo pregunta en voz alta a todos los equipos de la red. En una WiFi pública, otro equipo puede contestar haciéndose pasar por el que buscas. Con esto Windows solo pregunta al DNS.",
+    "ask": "Si en tu casa entras a otro PC, un NAS o una impresora por su nombre y no tiene DNS, puede dejar de encontrarlo por nombre (por la IP sigue funcionando). Es una directiva: en un PC de empresa manda la organización.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient",
+        "name": "EnableMulticast",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "netbios-off",
+    "group": "Red",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Apagar NetBIOS en tus tarjetas de red",
+    "detail": "NetBIOS es una forma antigua de buscar equipos por nombre en la red local. Sin él, Windows deja de anunciar tu PC por ese medio y de contestar preguntas que en una WiFi pública se usan para engañarte. Se cambia en cada tarjeta y se nota al reconectar o reiniciar.",
+    "ask": "Equipos o NAS muy viejos que solo se ven por NetBIOS pueden dejar de aparecer en «Red» del Explorador. Si una tarjeta de red nueva aparece después, se queda como venga.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/settcpipnetbios-method-in-class-win32-networkadapterconfiguration",
+    "ops": [
+      {
+        "special": "netbios-off"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "wpad-off",
+    "group": "Red",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "No buscar proxy automático (WPAD)",
+    "detail": "En cada red nueva, Windows busca si hay un proxy que deba usar. En una WiFi pública, otro equipo puede ofrecerse como proxy y ver por dónde navegas. Esto apaga esa búsqueda para los programas que usan el sistema de Windows (WinHTTP).",
+    "ask": "En una red de empresa o de colegio que necesite proxy, internet puede dejar de funcionar hasta que lo pongas a mano. Los navegadores usan además la opción «Detectar la configuración automáticamente» de Configuración › Red › Proxy, que Vigia no toca.",
+    "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/disable-http-proxy-auth-features",
+    "minBuild": 17763,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\WinHttp",
+        "name": "DisableWpad",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "browsers-bg",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Chrome y Edge se cierran de verdad",
+    "detail": "Al cerrar la ventana no se quedan en memoria ni arrancan con Windows. Chrome mostrará «Gestionado por tu organización»: es normal.",
+    "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "BackgroundModeEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "BackgroundModeEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "StartupBoostEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "brave-bg",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Brave se cierra de verdad",
+    "detail": "Al cerrar la ventana, Brave no se queda en memoria ni arranca con Windows para seguir en segundo plano. Brave mostrará «Gestionado por tu organización»: es normal.",
+    "source": "https://chromeenterprise.google/policies/#BackgroundModeEnabled",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BackgroundModeEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "ad-id-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin identificador de anuncios",
+    "detail": "Las apps dejan de compartir un número tuyo para mostrarte anuncios.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "name": "Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+        "name": "DisabledByGroupPolicy",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "firefox-telemetry",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Firefox sin enviar datos de uso",
+    "detail": "Apaga la telemetría y el agente que revisa cuál es tu navegador predeterminado.",
+    "source": "https://mozilla.github.io/policy-templates/",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+        "name": "DisableTelemetry",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+        "name": "DisableDefaultBrowserAgent",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "wer-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No enviar informes de errores a Microsoft",
+    "detail": "Cuando un programa se cierra solo, Windows no prepara ni sube el informe. El Diagnóstico de Vigia sigue viendo los cierres. Ojo: sin informes, Vigia y Windows tienen menos datos para explicar por qué se cerró un programa.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+        "name": "Disabled",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "p2p-updates-off",
+    "group": "Actualizaciones",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Actualizaciones sin compartir tu internet",
+    "detail": "Windows baja las actualizaciones solo de Microsoft y no usa tu conexión para mandarlas a otros PCs.",
+    "source": "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+        "name": "DODownloadMode",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "usb-suspend-off",
+    "protect": ["laptop"],
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "USB sin suspensión",
+    "detail": "Windows deja de dormir los puertos USB que no se usan. Solo sirve si el ratón, el teclado o los cascos se desconectan un segundo o tardan en responder; si no te pasa, no cambia nada y gasta un poco más. Solo enchufado.",
+    "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-selective-suspend",
+    "ops": [
+      {
+        "power": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
+        "ac": 0
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "pcie-aspm-off",
+    "protect": ["laptop"],
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Tarjeta gráfica y disco sin ahorro de enlace",
+    "detail": "Windows deja de poner en ahorro la conexión PCI Express (gráfica, NVMe) entre usos. Solo sirve si un dispositivo PCIe falla o da tirones al despertar; si no, gasta más energía en reposo sin ganar nada. Solo enchufado.",
+    "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management",
+    "ops": [
+      {
+        "power": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5",
+        "ac": 0
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "fast-startup-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Apagar de verdad (sin inicio rápido)",
+    "detail": "Con el inicio rápido, «Apagar» deja Windows y los drivers medio dormidos en el disco y el siguiente encendido los despierta. Sin él, cada apagado empieza de cero: se van los fallos que solo se arreglaban con «Reiniciar» y los drivers nuevos cargan bien. El encendido puede tardar un poco más. Si la hibernación está apagada, el inicio rápido ya lo está.",
+    "ask": "El encendido desde apagado puede tardar unos segundos más. Si tienes Windows y otro sistema en el mismo PC, así los discos quedan bien cerrados para el otro.",
+    "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/fast-startup-causes-system-hibernation-shutdown-fail",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+        "name": "HiberbootEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "wake-timers-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Que el PC no se encienda solo",
+    "detail": "Windows deja de despertar el PC de la suspensión para tareas programadas, como instalar actualizaciones de madrugada. Las actualizaciones siguen llegando: se instalan cuando el PC está encendido. Se aplica al plan de energía que usas, enchufado.",
+    "ask": "Si tienes una copia de seguridad o una descarga programada que necesita despertar el PC de noche, dejará de despertarlo: se hará la próxima vez que lo enciendas.",
+    "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/sleep-settings-automatically-wake-for-tasks",
+    "ops": [
+      {
+        "power": "238c9fa8-0aad-41ed-83f4-97be242c8f20/bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d",
+        "ac": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "lockscreen-tips-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin consejos ni anuncios en la pantalla de bloqueo y Configuración",
+    "detail": "Quita los «datos curiosos» y consejos de la pantalla de bloqueo, el contenido sugerido dentro de Configuración y los consejos al usar Windows. Complementa «Sin anuncios ni apps sugeridas».",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "RotatingLockScreenOverlayEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338389Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338393Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353694Enabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353696Enabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "finish-setup-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin la pantalla «Termina de configurar tu PC»",
+    "detail": "Windows deja de enseñar, después de algunas actualizaciones, la pantalla que te pide usar una cuenta de Microsoft, OneDrive o Microsoft 365. Es el mismo interruptor que hay en Configuración › Notificaciones.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+        "name": "ScoobeSystemSettingEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "online-tips-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin consejos de internet en Configuración",
+    "detail": "La app Configuración deja de descargar consejos y vídeos de ayuda de Microsoft.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-settings",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "AllowOnlineTips",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "startup-sound-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin sonido al encender",
+    "detail": "Windows deja de sonar al arrancar. Es la casilla «Reproducir sonido de inicio de Windows» del panel de Sonido.",
+    "ask": "No suena nada al encender. Vuelve con «Deshacer».",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation",
+        "name": "DisableStartupSound",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "long-paths",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Rutas de archivo largas",
+    "detail": "Quita el límite clásico de 260 caracteres en las rutas para los programas preparados para ello. Lo piden algunos mods, juegos y proyectos con muchas carpetas una dentro de otra. Los programas antiguos siguen con el límite.",
+    "ask": "Algún programa antiguo podría no abrir archivos guardados en rutas muy largas que otros sí crean.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "name": "LongPathsEnabled",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional",
+    "minBuild": 14393
+  },
+  {
+    "id": "photo-viewer",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Visor de fotos clásico en «Abrir con»",
+    "detail": "Vuelve a ofrecer el Visor de fotos de Windows, el clásico y ligero, para abrir JPG, PNG, GIF y BMP. No cambia con qué se abren ahora: lo eliges tú en «Abrir con».",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+        "name": ".jpg",
+        "type": "string",
+        "value": "PhotoViewer.FileAssoc.Tiff"
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+        "name": ".jpeg",
+        "type": "string",
+        "value": "PhotoViewer.FileAssoc.Tiff"
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+        "name": ".png",
+        "type": "string",
+        "value": "PhotoViewer.FileAssoc.Tiff"
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+        "name": ".gif",
+        "type": "string",
+        "value": "PhotoViewer.FileAssoc.Tiff"
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+        "name": ".bmp",
+        "type": "string",
+        "value": "PhotoViewer.FileAssoc.Tiff"
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "autoplay-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin reproducción automática",
+    "detail": "Al conectar un pendrive, un móvil o un disco ya no sale «¿Qué quieres hacer?» ni se abre nada solo. Es el interruptor de Configuración › Bluetooth y dispositivos › Reproducción automática.",
+    "ask": "Al enchufar un pendrive o el móvil tendrás que abrirlo tú desde el Explorador.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+        "name": "DisableAutoplay",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "restart-apps-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No reabrir los programas al entrar",
+    "detail": "Después de reiniciar o de una actualización, Windows no vuelve a abrir solo los programas que tenías abiertos. Es el interruptor «Guardar automáticamente mis aplicaciones reiniciables» de Configuración › Cuentas.",
+    "ask": "Tras reiniciar tendrás que abrir otra vez tus programas a mano.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+        "name": "RestartApps",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "quick-access-frequent-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin carpetas frecuentes en Acceso rápido",
+    "detail": "El Explorador deja de llenar Acceso rápido con las carpetas que más abres: quedan solo las que fijes tú. Es la casilla de Opciones de carpeta.",
+    "ask": "Las carpetas que abres a menudo ya no aparecen solas en Acceso rápido; fija las que quieras.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "ShowFrequent",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "explorer-separate",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Cada ventana de carpetas por separado",
+    "detail": "Las ventanas del Explorador van aparte de la barra de tareas y el escritorio: si una carpeta se cuelga (por ejemplo, un disco de red lento), no se congela todo. Usa algo más de memoria. Es la casilla de Opciones de carpeta; vale para las ventanas que abras después.",
+    "ask": "Cada ventana de carpetas usa algo más de memoria.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "SeparateProcess",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "new-app-alert-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin el aviso «Tienes apps nuevas que pueden abrir esto»",
+    "detail": "Windows deja de preguntarte con qué abrir un tipo de archivo cada vez que instalas un programa que también lo abre.",
+    "source": "",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "NoNewAppAlert",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "openwith-store-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "«Abrir con» sin mandarte a la Tienda",
+    "detail": "Quita la opción de buscar una app en Microsoft Store cuando Windows no sabe con qué abrir un archivo.",
+    "source": "",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "NoUseStoreOpenWith",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "ink-workspace-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Windows Ink Workspace",
+    "detail": "Apaga el espacio de trabajo para lápiz, que con algunas tabletas gráficas se abre solo o molesta en juegos de ritmo. El lápiz sigue funcionando.",
+    "ask": "Desaparece el botón y el panel de Windows Ink (notas rápidas y pizarra). El lápiz sigue escribiendo y dibujando.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsinkworkspace",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace",
+        "name": "AllowWindowsInkWorkspace",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "active-hours-wide",
+    "group": "Actualizaciones",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Horas activas de 8:00 a 2:00",
+    "detail": "Windows Update no reinicia el PC por su cuenta entre las 8 de la mañana y las 2 de la madrugada (18 horas, lo máximo que permite). Las actualizaciones siguen llegando y el reinicio se hace fuera de esas horas. Es una directiva: mientras esté puesta, las horas activas no se cambian desde Configuración.",
+    "ask": "Mientras esté puesto, Configuración no te deja cambiar las horas activas, y Windows solo reinicia para actualizar entre las 2:00 y las 8:00.",
+    "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+        "name": "SetActiveHours",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+        "name": "ActiveHoursStart",
+        "type": "dword",
+        "value": 8
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+        "name": "ActiveHoursEnd",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional",
+    "protect": ["update"]
+  },
+  {
+    "id": "shortcut-suffix-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Accesos directos sin «- Acceso directo»",
+    "detail": "Los accesos directos nuevos se llaman igual que el original, sin añadir «- Acceso directo». Los que ya tienes no cambian.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\NamingTemplates",
+        "name": "ShortcutNameTemplate",
+        "type": "string",
+        "value": "\"%s.lnk\""
+      }
+    ],
+    "status": "experimental",
+    "minBuild": 22621
+  },
+  {
+    "id": "taskbar-thumbs-fast",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Miniaturas de la barra de tareas al instante",
+    "detail": "Las vistas previas de las ventanas salen en cuanto pasas el ratón por la barra de tareas, sin la pequeña espera. Se nota al volver a entrar en la sesión.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ExtendedUIHoverTime",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "peek-desktop-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin ver el escritorio al pasar por la esquina",
+    "detail": "Pasar el ratón por la esquina derecha de la barra de tareas ya no vuelve transparentes las ventanas. Hacer clic ahí sigue enseñando el escritorio.",
+    "ask": "Ya no ves el escritorio de un vistazo al pasar el ratón por la esquina; haciendo clic sigue funcionando.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "DisablePreviewDesktop",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskbar-left",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Barra de tareas a la izquierda",
+    "detail": "Los iconos de la barra de tareas van a la izquierda, como en Windows 10, en vez de al centro. Es la opción «Alineación de la barra de tareas» de Configuración. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "El botón de Inicio y los iconos cambian de sitio.",
+    "source": "",
+    "minBuild": 22000,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAl",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskbar-center",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Centrar Inicio y las aplicaciones",
+    "detail": "El botón de Inicio y los iconos de las aplicaciones van al centro de la barra de tareas de Windows 11. Es la opción «Alineación de la barra de tareas» de Configuración. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "El botón de Inicio y los iconos cambian de sitio. Vigia guarda la alineación anterior para Deshacer.",
+    "source": "",
+    "minBuild": 22000,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAl",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "clock-seconds",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Segundos en el reloj",
+    "detail": "El reloj de la barra de tareas enseña también los segundos. Es la misma opción que hay en Configuración › Barra de tareas. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Windows avisa de que gasta algo más de energía; en un portátil, algo más de batería.",
+    "source": "",
+    "minBuild": 22621,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowSecondsInSystemClock",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "search-icon",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Buscador de la barra de tareas como lupa",
+    "detail": "Cambia el cuadro de búsqueda grande por una lupa y deja más sitio para tus programas. Para quitarlo del todo, en Configuración › Barra de tareas está la opción «Ocultar».",
+    "ask": "El cuadro de búsqueda pasa a ser solo un icono.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "SearchboxTaskbarMode",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskview-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin el botón «Vista de tareas»",
+    "detail": "Quita de la barra de tareas el botón de Vista de tareas (escritorios virtuales). Sigue a mano con Win + Tab. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Desaparece el botón; los escritorios siguen con Win + Tab.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowTaskViewButton",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskbar-icons",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Solo iconos de aplicaciones en la barra de tareas",
+    "detail": "Agrupa las ventanas de cada aplicación bajo su icono y oculta sus nombres, tanto en la barra principal como en otras pantallas de Windows 11. No cambia la lupa ni los iconos del escritorio. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Las ventanas de una misma aplicación se agrupan sin etiquetas de texto. Vigia guarda los valores anteriores para Deshacer.",
+    "source": "",
+    "minBuild": 26100,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarGlomLevel",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "MMTaskbarGlomLevel",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskbar-nogroup",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No agrupar las ventanas en la barra de tareas",
+    "detail": "Cada ventana tiene su propio botón con su nombre, en vez de apilarse bajo un solo icono. En la barra principal y en las de otras pantallas. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "La barra se llena antes si abres muchas ventanas.",
+    "source": "",
+    "minBuild": 26100,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarGlomLevel",
+        "type": "dword",
+        "value": 2
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "MMTaskbarGlomLevel",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "start-recs-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Inicio sin consejos ni promociones",
+    "detail": "El menú Inicio deja de recomendar consejos, accesos y apps nuevas, y de enseñar avisos de la cuenta Microsoft. La sección «Recomendado» puede seguir ahí con tus archivos recientes. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Inicio deja de proponerte cosas; tus archivos recientes siguen saliendo.",
+    "source": "",
+    "minBuild": 22000,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_IrisRecommendations",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_AccountNotifications",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "start-recommended-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Inicio sin la sección «Recomendado»",
+    "detail": "Quita del menú Inicio la sección «Recomendado», con tus archivos y apps recientes. No está probado en un PC real: si en tu Windows no cambia nada, deshazlo. Puede que no se vea hasta que vuelvas a entrar en la sesión. Es una directiva de Microsoft.",
+    "ask": "Inicio deja de enseñar tus archivos y apps recientes.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start",
+    "minBuild": 22621,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "HideRecommendedSection",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "start-more-pins",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Más apps fijadas en Inicio",
+    "detail": "Inicio enseña más filas de apps fijadas y menos de «Recomendado». En el menú Inicio nuevo de Windows 11 puede no cambiar nada. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Menos espacio para Recomendado en Inicio.",
+    "source": "",
+    "minBuild": 22621,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_Layout",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "file-extensions",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Ver siempre las extensiones de los archivos",
+    "detail": "El Explorador enseña la extensión de todos los archivos (.jpg, .exe, .zip…). Así se ve si un «documento.pdf» es en realidad «documento.pdf.exe». Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Al renombrar un archivo verás también su extensión: no la borres sin querer.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "HideFileExt",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "hidden-files",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Ver archivos y carpetas ocultos",
+    "detail": "El Explorador enseña los archivos ocultos, como AppData, donde muchos juegos guardan su configuración y sus mods. Los archivos protegidos del sistema siguen ocultos. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Verás carpetas que antes no veías: no borres lo que no conozcas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Hidden",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "explorer-thispc",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "El Explorador abre en «Este equipo»",
+    "detail": "Al abrir el Explorador ves tus discos y cuánto espacio les queda, en vez de «Inicio» con los archivos recientes. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "El Explorador ya no empieza en Inicio.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "LaunchTo",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "explorer-compact",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Explorador en vista compacta",
+    "detail": "Menos espacio entre archivos y carpetas: caben más en la pantalla, como en Windows 10. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Las filas quedan más juntas; con pantalla táctil cuesta más acertar.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "UseCompactMode",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "desktop-thispc",
+    "retired": true,
+    "autoUndo": false,
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "«Este equipo» en el escritorio",
+    "detail": "Vuelve a poner el icono de «Este equipo» en el escritorio, para llegar a tus discos con doble clic.",
+    "ask": "Aparece un icono más en el escritorio.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+        "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "desktop-userfolder",
+    "retired": true,
+    "autoUndo": false,
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Tu carpeta de usuario en el escritorio",
+    "detail": "Pone en el escritorio el acceso a tu carpeta personal (Documentos, Descargas, Imágenes…).",
+    "ask": "Aparece un icono más en el escritorio.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+        "name": "{59031a47-3f72-44a7-89c5-5595fe6b30ee}",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "desktop-controlpanel",
+    "retired": true,
+    "autoUndo": false,
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Panel de control en el escritorio",
+    "detail": "Pone en el escritorio el icono del Panel de control clásico.",
+    "ask": "Aparece un icono más en el escritorio.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+        "name": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "deprecated"
+  },
+  {
+    "id": "wallpaper-quality",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Fondo de pantalla sin perder calidad",
+    "detail": "Windows guarda los fondos JPG recomprimidos y a veces se notan bloques. Con esto los guarda a calidad máxima. Se aplica la próxima vez que elijas un fondo.",
+    "ask": "El fondo ocupa algo más en el disco.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "JPEGImportQuality",
+        "type": "dword",
+        "value": 100
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "explorer-fullpath",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Ruta completa en el título del Explorador",
+    "detail": "El Explorador enseña la ruta entera de la carpeta (por ejemplo C:\\Juegos\\Steam) en vez de solo su nombre. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Los títulos de las ventanas de carpetas se hacen más largos.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState",
+        "name": "FullPath",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "explorer-checkboxes",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Casillas para elegir archivos",
+    "detail": "Pone una casilla al lado de cada archivo para elegir varios con el ratón, sin mantener Ctrl. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Cada archivo enseña una casilla al pasar el ratón.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "AutoCheckSelect",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "onedrive-ads-off",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin anuncios de OneDrive en el Explorador",
+    "detail": "Quita los carteles de arriba del Explorador que ofrecen OneDrive o Microsoft 365. OneDrive sigue funcionando igual si lo usas. Es la casilla «Mostrar notificaciones del proveedor de sincronización» de Opciones de carpeta.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowSyncProviderNotifications",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "dark-mode",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Tema oscuro en todo Windows",
+    "detail": "Pone en oscuro a la vez las apps y Windows (barra de tareas, Inicio, menús). Es lo mismo que elegir «Oscuro» en Configuración › Colores.",
+    "ask": "Todo Windows pasa a oscuro; en Configuración puedes volver a claro cuando quieras.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "AppsUseLightTheme",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "SystemUsesLightTheme",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "accent-titlebars",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Color de énfasis en las barras de título",
+    "detail": "Pinta las barras de título y los bordes de las ventanas con tu color de énfasis.",
+    "ask": "Las barras de título dejan de ser blancas o negras.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+        "name": "ColorPrevalence",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "accent-taskbar",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Color de énfasis en Inicio y la barra de tareas",
+    "detail": "Pinta Inicio y la barra de tareas con tu color de énfasis. Solo se ve con el modo oscuro de Windows puesto.",
+    "ask": "Inicio y la barra de tareas cambian de color.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "ColorPrevalence",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "taskbar-translucent",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Barra de tareas translúcida",
+    "detail": "Enciende los efectos de transparencia de Windows y quita el color sólido de la barra: detrás se ve tu fondo difuminado. Invisible del todo no se puede: Windows no lo trae.",
+    "ask": "La barra de tareas, Inicio y algunos menús dejan ver el fondo difuminado. Si la barra tenía tu color de énfasis, se quita.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "EnableTransparency",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "ColorPrevalence",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "shake-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sacudir una ventana no minimiza las demás",
+    "detail": "Si agitas una ventana agarrándola por el título, las otras ya no se minimizan. Es la opción «Agitar la ventana de la barra de título» de Configuración › Multitarea. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Agitar ventanas deja de hacer algo.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "DisallowShaking",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "snap-flyout-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin diseños de ajuste al pasar por «Maximizar»",
+    "detail": "Al dejar el ratón sobre el botón de maximizar ya no sale el cuadro de diseños de Windows 11. Sigue con Win + Z. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Ese cuadro deja de salir solo; sigue con Win + Z.",
+    "source": "",
+    "minBuild": 22000,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "EnableSnapAssistFlyout",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "snap-assist-off",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Acoplar ventanas sin sugerencias",
+    "detail": "Al acoplar una ventana a un lado ya no te propone qué poner en el otro hueco. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Tendrás que elegir tú la otra ventana.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "SnapAssist",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "alttab-windows",
+    "group": "Personalizar",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Alt + Tab solo con ventanas",
+    "detail": "Alt + Tab enseña solo las ventanas abiertas, no cada pestaña de Edge por separado. Puede que no se vea hasta que vuelvas a entrar en la sesión.",
+    "ask": "Las pestañas de Edge dejan de salir en Alt + Tab.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "MultiTaskingAltTabFilter",
+        "type": "dword",
+        "value": 3
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "phonelink-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Sin enlace con el móvil (Phone Link)",
+    "detail": "El PC deja de poder enlazarse con tu móvil y se quita de la lista de equipos enlazados. Phone Link y «Continuar en el PC» dejan de sincronizar por detrás. Es una directiva de Microsoft: mientras esté puesta, Configuración no deja enlazar un móvil.",
+    "ask": "Phone Link deja de funcionar hasta que lo deshagas.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-connectivity",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableMmx",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "store-autoupdate-off",
+    "group": "Actualizaciones",
+    "risk": "medio",
+    "reboot": false,
+    "title": "La Tienda no actualiza las apps sola",
+    "detail": "La Microsoft Store deja de descargar e instalar actualizaciones de apps por su cuenta, por ejemplo en medio de una partida. Las actualizas tú desde la Tienda › Descargas cuando quieras. Windows Update sigue igual.",
+    "ask": "Las apps de la Tienda (Xbox, Fotos, Calculadora…) no reciben arreglos, tampoco de seguridad, hasta que las actualices tú.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore",
+        "name": "AutoDownload",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "crash-dump-small",
+    "group": "Windows",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Pantallazo azul: solo el volcado pequeño",
+    "detail": "Cuando hay un pantallazo azul, Windows guarda solo un volcado pequeño en vez de una copia grande de la memoria: el reinicio tarda menos y no ocupa gigas en el disco. El volcado pequeño sigue sirviendo para saber qué driver falló.",
+    "ask": "Si un técnico te pide el volcado completo de memoria, tendrás que deshacerlo antes.",
+    "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/memory-dump-file-options",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+        "name": "CrashDumpEnabled",
+        "type": "dword",
+        "value": 3
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "remote-registry-off",
+    "group": "Servicios",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Registro remoto apagado",
+    "detail": "Nadie puede leer ni cambiar el registro de tu PC desde la red. En un PC de casa no se usa.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "RemoteRegistry",
+        "start": 4
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "linktracking-off",
+    "group": "Servicios",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Sin seguimiento de archivos vinculados",
+    "detail": "Apaga el servicio que sigue la pista a archivos movidos para que sus accesos directos no se rompan (TrkWks). Arranca con Windows y queda en marcha; en un PC de casa casi nunca hace falta.",
+    "ask": "Un acceso directo a un archivo que muevas a otro disco puede dejar de encontrarlo.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "TrkWks",
+        "start": 4
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "cdp-off",
+    "group": "Servicios",
+    "risk": "bajo",
+    "reboot": true,
+    "title": "Sin plataforma de dispositivos conectados",
+    "detail": "Apaga CDPSvc, que arranca con Windows y queda en marcha para conectar con tu móvil y otros PC.",
+    "ask": "Dejan de funcionar Compartir con dispositivos cercanos, Phone Link y el portapapeles entre equipos.",
+    "source": "",
+    "ops": [
+      {
+        "svc": "CDPSvc",
+        "start": 4
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "feedback-prompts-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Windows no te pide opiniones",
+    "detail": "Windows deja de sacarte avisos pidiendo que valores o comentes cómo va. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "DoNotShowFeedbackNotifications",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "inventory-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin inventario de programas",
+    "detail": "Apaga el inventario que hace una lista de tus programas, drivers y archivos y la manda a Microsoft. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "DisableInventory",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "app-telemetry-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin seguimiento de cómo usas los programas",
+    "detail": "Apaga la telemetría de compatibilidad, que anota cómo usas los programas para el programa de compatibilidad de Microsoft. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "AITEnable",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "steps-recorder-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Grabador de acciones",
+    "detail": "Apaga el Grabador de acciones, que puede guardar capturas y clics para mandar informes de problemas. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "DisableUAR",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "ceip-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Fuera del programa de mejora de la experiencia",
+    "detail": "Windows deja de juntar datos de uso para el programa de mejora de la experiencia del cliente. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+        "name": "CEIPEnable",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "kms-avs-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Activación sin enviar datos de validación",
+    "detail": "Windows deja de mandar a Microsoft datos de la activación por servidor de empresa (KMS). Tu Windows sigue activado igual; si lo activaste con una clave normal, no cambia nada.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform",
+        "name": "NoGenTicket",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "speech-models-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No bajar modelos de voz por detrás",
+    "detail": "Windows deja de descargar actualizaciones de los modelos de reconocimiento de voz por su cuenta. Es una directiva de Microsoft.",
+    "ask": "El dictado y el reconocimiento de voz se quedan con los modelos que ya tienes.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Speech",
+        "name": "AllowSpeechModelUpdate",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "edge-privacy",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Edge sin datos opcionales, anuncios a medida ni compras",
+    "detail": "Edge manda solo los datos de diagnóstico obligatorios (los que Microsoft usa para tenerlo seguro y al día), no usa lo que navegas para personalizar anuncios, apaga el asistente de compras y deja de recomendarte funciones. Son directivas de Microsoft para Edge.",
+    "ask": "Edge pondrá «Tu organización administra el explorador» en su configuración, y desaparecen los cupones y comparar precios.",
+    "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/diagnosticdata",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "DiagnosticData",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "PersonalizationReportingEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "EdgeShoppingAssistantEnabled",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ShowRecommendationsEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "restart-signon-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No entrar solo en tu sesión tras actualizar",
+    "detail": "Después de reiniciar por una actualización, Windows ya no usa tus datos guardados para entrar en tu sesión y terminar de configurarla sin ti. Es una directiva de Microsoft.",
+    "ask": "Tras una actualización, la sesión espera a que entres tú para terminar de prepararse y reabrir lo que tenías.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "name": "DisableAutomaticRestartSignOn",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "recent-files-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin archivos recientes",
+    "detail": "El Explorador deja de mostrar los archivos usados hace poco en «Inicio» y Windows deja de guardar esa lista.",
+    "ask": "Desaparecen los archivos recientes del Explorador y de las listas de saltos de la barra de tareas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "ShowRecent",
+        "type": "dword",
+        "value": 0
+      },
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_TrackDocs",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "track-programs-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Windows no anota qué programas abres",
+    "detail": "Windows deja de anotar cada programa que abres para ordenar el menú Inicio y la búsqueda.",
+    "ask": "El menú Inicio deja de mostrar las apps que más usas, y en Apps «Sin usar desde hace» pierde ese dato.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_TrackProgs",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "search-history-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "El buscador no guarda tu historial",
+    "detail": "El buscador de Windows deja de guardar en este PC lo que buscas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDeviceSearchHistoryEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "clicktodo-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin «Click to Do»",
+    "detail": "Apaga «Click to Do», que analiza lo que hay en tu pantalla para ofrecerte acciones con IA. En PC sin esta función no cambia nada. Recall ya tiene su propio ajuste. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableClickToDo",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "typing-insights-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin estadísticas de escritura",
+    "detail": "Apaga las estadísticas de escritura, que anotan cómo escribes (autocorrección, sugerencias) para enseñarte resúmenes.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\input\\Settings",
+        "name": "InsightsEnabled",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "findmy-off",
+    "group": "Privacidad",
+    "risk": "medio",
+    "reboot": false,
+    "title": "Sin «Buscar mi dispositivo»",
+    "detail": "Windows deja de guardar y mandar de vez en cuando la ubicación del PC a tu cuenta de Microsoft. Es una directiva de Microsoft.",
+    "ask": "Si pierdes el PC o te lo roban, no podrás verlo en el mapa de tu cuenta.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+        "name": "AllowFindMyDevice",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "lockscreen-camera-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin cámara en la pantalla de bloqueo",
+    "detail": "Nadie puede abrir la cámara desde la pantalla de bloqueo sin tu contraseña. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+        "name": "NoLockScreenCamera",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "apps-diag-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Las apps no ven el diagnóstico de otras",
+    "detail": "Las apps de la Tienda no pueden ver qué otras apps tienes abiertas ni sus datos de diagnóstico. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsGetDiagnosticInfo",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "apps-account-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Las apps no ven tu nombre ni tu foto",
+    "detail": "Las apps de la Tienda dejan de leer el nombre, la foto y los datos de tu cuenta. Es una directiva de Microsoft.",
+    "ask": "Algunas apps dejarán de mostrar tu nombre o tu foto.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessAccountInfo",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "apps-voice-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Las apps no se activan con tu voz",
+    "detail": "Ninguna app puede quedarse escuchando una palabra clave para activarse. Es una directiva de Microsoft.",
+    "ask": "Los asistentes de voz dejan de despertarse al decir su nombre; tendrás que abrirlos tú.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsActivateWithVoice",
+        "type": "dword",
+        "value": 2
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "sms-sync-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin copia de tus SMS en la nube",
+    "detail": "Los mensajes de texto del móvil enlazado no se guardan en tu cuenta de Microsoft. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Messaging",
+        "name": "AllowMessageSync",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "maps-autoupdate-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Los mapas no se actualizan solos",
+    "detail": "Los mapas sin conexión de Windows dejan de descargarse por detrás. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+        "name": "AutoDownloadAndUpdateMapData",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "wmdrm-online-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "El DRM de Windows Media sin internet",
+    "detail": "El DRM antiguo de Windows Media deja de conectarse a internet a buscar licencias o actualizaciones. Es una directiva de Microsoft.",
+    "ask": "Música o vídeos antiguos con protección que pidan licencia en línea pueden dejar de reproducirse.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WMDRM",
+        "name": "DisableOnline",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "onedrive-presignin-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "OneDrive espera a que entres",
+    "detail": "OneDrive no usa la red en la pantalla de inicio de sesión: espera a que entres en Windows. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Microsoft\\OneDrive",
+        "name": "PreventNetworkTrafficPreUserSignIn",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "anon-enum-off",
+    "group": "Seguridad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Nadie lista tus cuentas ni carpetas sin entrar",
+    "detail": "Otros equipos de tu red ya no pueden ver los nombres de tus cuentas ni tus carpetas compartidas sin identificarse antes. Windows ya bloquea por defecto la lista de cuentas; esto bloquea también las carpetas.",
+    "ask": "Algún NAS, impresora o equipo muy antiguo que busque carpetas compartidas sin usuario puede dejar de verlas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RestrictAnonymous",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "remote-assist-off",
+    "group": "Seguridad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Asistencia remota",
+    "detail": "Nadie puede pedirte conectarse a tu PC con Asistencia remota para «ayudarte». Si nunca la usas, es una puerta menos. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services",
+        "name": "fAllowToGetHelp",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "disk-idle-off",
+    "protect": ["laptop"],
+    "group": "Almacenamiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Discos sin apagarse solos (enchufado)",
+    "detail": "Windows apaga los discos tras un rato sin uso. Un disco duro tarda en volver a girar y lo notas como un parón al abrir algo que está en él. Con esto siguen encendidos mientras el PC esté enchufado. En un SSD no cambia nada; gasta un poco más en reposo. Se aplica al plan de energía que usas.",
+    "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout",
+    "ops": [
+      {
+        "power": "0012ee47-9041-4b5d-9b77-535fba8b1442/6738e2c4-e8a5-4a42-b16a-e040e769756e",
+        "ac": 0
+      }
+    ],
+    "status": "experimental"
+  },
+  {
+    "id": "vrr-windowed",
+    "group": "Juegos",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "G-Sync/FreeSync en juegos en ventana",
+    "detail": "La frecuencia variable del monitor también funciona en juegos sin bordes que no la piden. Es la opción de Windows en Pantalla > Gráficos.",
+    "source": "https://devblogs.microsoft.com/directx/os-variable-refresh-rate/",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+        "name": "DirectXUserGlobalSettings",
+        "kv": "VRROptimizeEnable",
+        "value": "1"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "widgets-off",
+    "group": "Rendimiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Widgets",
+    "detail": "Quita el panel de noticias y el tiempo de la barra de tareas y los procesos que deja abiertos por detrás.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "name": "AllowNewsAndInterests",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "start-web-off",
+    "alt": [[{"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "type": "dword", "value": 0}]],
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Inicio busca solo en tu PC",
+    "detail": "Lo que escribes en el menú Inicio no se manda a Bing y los resultados salen antes.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableSearchBoxSuggestions",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "search-highlights-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Buscador sin destacados",
+    "detail": "El buscador de Windows deja de enseñar los «destacados»: ilustraciones, efemérides y sugerencias del día que llegan de internet. Buscar funciona igual. Es una directiva de Microsoft.",
+    "ask": "El buscador deja de enseñar ilustraciones y sugerencias del día.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
+    "minBuild": 19042,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "EnableDynamicContentInWSB",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "recall-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin capturas de Recall",
+    "detail": "Windows no guarda capturas de lo que haces en pantalla. Solo cuenta en PCs que traen Recall.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/manage-recall",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "paint-ai-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Paint sin funciones de IA",
+    "detail": "Quita de Paint el Cocreador, el relleno generativo y el creador de imágenes. En un PC sin estas funciones no cambia nada. Es una directiva de Microsoft.",
+    "ask": "Paint deja de ofrecer el Cocreador, el relleno generativo y el creador de imágenes.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+    "minBuild": 22621,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableCocreator",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableGenerativeFill",
+        "type": "dword",
+        "value": 1
+      },
+      {
+        "reg": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableImageCreator",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "notepad-ai-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Bloc de notas sin funciones de IA",
+    "detail": "Quita del Bloc de notas las funciones de Copilot para reescribir y resumir texto. Hace falta el Bloc de notas 11.2503.16.0 o más nuevo; en uno anterior no cambia nada. Es una directiva de Microsoft.",
+    "ask": "El Bloc de notas deja de ofrecer reescribir y resumir con Copilot.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/manage-notepad",
+    "minBuild": 22621,
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad",
+        "name": "DisableAIFeatures",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-tailored-experiences-off",
+    "alt": [[{"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "name": "TailoredExperiencesWithDiagnosticDataEnabled", "type": "dword", "value": 0}]],
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin recomendaciones según tus datos de diagnóstico",
+    "detail": "Microsoft deja de usar los datos de diagnóstico de tu cuenta de Windows para darte consejos, ofertas y recomendaciones. No cambia cuántos datos se envían.",
+    "ask": "Los consejos y sugerencias de Windows dejan de ser personalizados. Es una directiva: en un PC de empresa manda la organización.",
+    "source": "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableTailoredExperiencesWithDiagnosticData",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-online-speech-off",
+    "alt": [[{"reg": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "name": "HasAccepted", "type": "dword", "value": 0}]],
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin reconocimiento de voz en línea",
+    "detail": "Nadie en este PC puede activar el reconocimiento de voz en línea de Microsoft. Afecta a todos los usuarios del equipo.",
+    "ask": "El dictado y las funciones que usan el reconocimiento de voz en línea dejan de funcionar o se vuelven más limitadas.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
+        "name": "AllowInputPersonalization",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-clipboard-history-off",
+    "alt": [[{"reg": "HKCU\\Software\\Microsoft\\Clipboard", "name": "EnableClipboardHistory", "type": "dword", "value": 0, "absent": 0}]],
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin historial del portapapeles",
+    "detail": "Windows no guarda en memoria lo que copiaste antes. Afecta a todos los usuarios del equipo.",
+    "ask": "Win+V deja de mostrar lo que copiaste antes; solo queda lo último que copiaste.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+    "minBuild": 17763,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\Software\\Policies\\Microsoft\\Windows\\System",
+        "name": "AllowClipboardHistory",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-clipboard-sync-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "El portapapeles no se comparte entre dispositivos",
+    "detail": "Lo que copias no se sube a la nube para pegarlo en tus otros PCs con la misma cuenta. Afecta a todos los usuarios del equipo.",
+    "ask": "Ya no podrás copiar en este PC y pegar en otro dispositivo con tu cuenta (ni al revés).",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "minBuild": 17763,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\Software\\Policies\\Microsoft\\Windows\\System",
+        "name": "AllowCrossDeviceClipboard",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-cloud-search-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "La búsqueda de Windows no mira en la nube",
+    "detail": "La búsqueda de Windows deja de buscar en tu contenido de la nube, como OneDrive o SharePoint. No es lo mismo que «Inicio busca solo en tu PC» (que quita las sugerencias de Bing).",
+    "ask": "Los archivos de OneDrive, SharePoint y de tu cuenta de trabajo o Microsoft dejan de salir en la búsqueda de Windows.",
+    "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
+    "minBuild": 16299,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "AllowCloudSearch",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "privacy-settings-sync-off",
+    "group": "Privacidad",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "No sincronizar las preferencias de Windows",
+    "detail": "Este PC deja de subir y bajar tus preferencias de Windows con tu cuenta, y el interruptor de sincronizar queda apagado para todos los usuarios.",
+    "ask": "Tus preferencias de Windows (tema, idioma, contraseñas guardadas por Windows y similares) dejan de pasar a tus otros PCs y de llegar de ellos. Tus archivos de OneDrive no cambian.",
+    "source": "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+    "minBuild": 22000,
+    "editions": "pro",
+    "policy": true,
+    "ops": [
+      {
+        "reg": "HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync",
+        "name": "DisableSettingSync",
+        "type": "dword",
+        "value": 2
+      },
+      {
+        "reg": "HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync",
+        "name": "DisableSettingSyncUserOverride",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "storage-sense-off",
+    "group": "Almacenamiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Sensor de almacenamiento",
+    "detail": "Windows deja de borrar archivos por su cuenta para liberar espacio (temporales, Papelera y, si lo tenías puesto, Descargas). La limpieza la decides tú desde Almacenamiento › Limpieza. Es una directiva de Microsoft.",
+    "ask": "Windows ya no libera espacio solo cuando el disco se llena, y en Configuración no se puede volver a encender hasta que lo deshagas.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense",
+        "name": "AllowStorageSenseGlobal",
+        "type": "dword",
+        "value": 0
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "thumbsdb-net-off",
+    "group": "Almacenamiento",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Sin Thumbs.db en carpetas de red",
+    "detail": "El Explorador deja de crear el archivo oculto Thumbs.db con las miniaturas dentro de las carpetas de red, como las de un NAS u otro PC. Las miniaturas se siguen viendo. Es una directiva de Microsoft.",
+    "source": "",
+    "ops": [
+      {
+        "reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableThumbsDBOnNetworkFolders",
+        "type": "dword",
+        "value": 1
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "keyboard-repeat-fast",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Teclas que se repiten antes y más rápido",
+    "detail": "Al dejar una tecla pulsada, Windows empieza a repetirla con la espera más corta y a la velocidad más alta que permite. Es lo mismo que mover al máximo las dos barras de Teclado en el Panel de control.",
+    "ask": "Si dejas una tecla pulsada se repite antes y más rápido; al principio puede que se te escape alguna letra de más.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Keyboard",
+        "name": "KeyboardDelay",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Keyboard",
+        "name": "KeyboardSpeed",
+        "type": "string",
+        "value": "31"
+      },
+      {
+        "special": "mouse-refresh",
+        "post": true
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "menus-fast",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Menús y avisos sin esperar",
+    "detail": "Los submenús se abren en cuanto pasas el ratón por encima, sin la pausa que deja Windows, y el aviso de «ratón quieto encima» que usan muchas ventanas llega cuatro veces antes.",
+    "ask": "Al pasar el ratón por un menú, los submenús se abren al momento, aunque solo estés de paso.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Desktop",
+        "name": "MenuShowDelay",
+        "type": "string",
+        "value": "0"
+      },
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseHoverTime",
+        "type": "string",
+        "value": "100"
+      },
+      {
+        "special": "mouse-refresh",
+        "post": true
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "numlock-on",
+    "protect": [
+      "laptop"
+    ],
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Bloq Num encendido al entrar",
+    "detail": "El teclado numérico funciona nada más entrar en tu sesión. Windows guarda cómo dejaste Bloq Num al cerrar sesión: si lo apagas a mano, la próxima vez entra apagado.",
+    "ask": "En algunos portátiles sin teclado numérico, con Bloq Num encendido unas letras escriben números.",
+    "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978657(v=technet.10)",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Keyboard",
+        "name": "InitialKeyboardIndicators",
+        "type": "string",
+        "value": "2"
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "langswitch-hotkey-off",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Alt+Mayús ya no cambia el idioma del teclado",
+    "detail": "Quita los atajos Alt+Mayús y Ctrl+Mayús para cambiar de idioma o distribución del teclado, que en mitad de una partida te cambian las teclas sin querer. Windows+Espacio sigue cambiándolo.",
+    "ask": "Para cambiar el idioma del teclado tendrás que usar Windows+Espacio o el icono de la barra de tareas.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
+    "ops": [
+      {
+        "reg": "HKCU\\Keyboard Layout\\Toggle",
+        "name": "Hotkey",
+        "type": "string",
+        "value": "3"
+      },
+      {
+        "reg": "HKCU\\Keyboard Layout\\Toggle",
+        "name": "Language Hotkey",
+        "type": "string",
+        "value": "3"
+      },
+      {
+        "reg": "HKCU\\Keyboard Layout\\Toggle",
+        "name": "Layout Hotkey",
+        "type": "string",
+        "value": "3"
+      },
+      {
+        "special": "mouse-refresh",
+        "post": true
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "pointer-speed-default",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Velocidad del puntero en 6 de 11",
+    "detail": "Deja la velocidad del puntero en la marca del medio, la que trae Windows (6 de 11). Con «Ratón sin aceleración», la sensibilidad la decide solo el ratón (sus DPI) y el juego.",
+    "ask": "Si habías subido o bajado la velocidad del puntero a propósito, el puntero irá más lento o más rápido que ahora.",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
+    "ops": [
+      {
+        "reg": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseSensitivity",
+        "type": "string",
+        "value": "10"
+      },
+      {
+        "special": "mouse-refresh",
+        "post": true
+      }
+    ],
+    "status": "optional"
+  },
+  {
+    "id": "mouse-wake-off",
+    "group": "Ratón y teclado",
+    "risk": "bajo",
+    "reboot": false,
+    "title": "Que el ratón no despierte el PC",
+    "detail": "Al mover o rozar el ratón, el PC ya no sale de la suspensión. Solo cambia el permiso «Permitir que este dispositivo reactive el equipo» de los ratones; el teclado, la red y el botón de encendido lo siguen despertando.",
+    "ask": "Para despertar el PC tendrás que pulsar una tecla o el botón de encendido; mover el ratón ya no vale.",
+    "source": "",
+    "ops": [
+      {
+        "special": "mouse-wake-off"
+      }
+    ],
+    "status": "optional"
+  }
+]

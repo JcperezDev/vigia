@@ -1,0 +1,10 @@
+- «Actualizar» y «Reparar» ya no escriben nunca en Archivos de programa. Si la carpeta de Vigia está protegida, se abre su Puente; si no, Vigia baja el Puente firmado a una carpeta temporal nueva y lo abre: él pide permiso (UAC), actualiza y deja la carpeta protegida. Se acabó «No pude bajar Puente: acceso denegado». Nunca se abre un Puente publicado más viejo que el instalado.
+- Si vienes de 0.21.0 o 0.21.1 y «Actualizar» da «acceso denegado»: es un fallo de esas versiones, no de tu PC. Baja Vigia-Setup.exe de https://vigiapc.vercel.app o de esta página y ábrelo; pasa a esta versión sin tocar tus ajustes.
+- Red, más tranquila: arriba una sola tarjeta con si hay conexión, qué DNS usas y cuál contesta más rápido, y aparte «Ping a internet», medido de verdad. El tiempo del DNS ya no se presenta como si fuera tu ping; el de la partida va al servidor del juego. Los DNS salen ordenados por lo que tardan desde tu conexión, con «En uso». Se añade Control D.
+- Red: «Vaciar DNS» (lo mismo que ipconfig /flushdns, sin permisos) y «Renovar IP» (pide al router que confirme tu dirección, sin soltarla antes; pide confirmar y permiso de Windows). «Volver a automático» si el DNS está puesto a mano, con copia.
+- Red → «Ajustes de red»: solo se abre lo que afecta. «Nagle» se llama por lo que hace, «Acuse TCP inmediato (TcpAckFrequency)», y Vigia explica que en juegos por UDP no cambia nada.
+- La animación de entrada sale siempre, también al volver a abrir Vigia desde minimizada o desde la bandeja. Un clic la salta.
+- «Protecciones» pasa a Ajustes como «Lo que no se toca». Analizar tapa la sección con «Analizando…» y, tras aplicar un cambio, Vigia vuelve a leerla para que veas lo que quedó.
+- Herramientas: un programa instalado muestra el logo de su propio .exe aunque no esté en la carpeta de siempre; uno sin instalar lleva un monograma. Nada se descarga para poner logos.
+- Vigia-Setup.exe es el mismo archivo que en la 0.21.2, byte a byte (misma huella SHA-256), porque Puente no cambió.
+- Firmada con la clave nueva de Vigia. Si tienes 0.20.x, se actualiza primero a 0.21.0 y desde ahí a esta.

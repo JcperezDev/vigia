@@ -1,0 +1,1 @@
+return StartupTests.Run();

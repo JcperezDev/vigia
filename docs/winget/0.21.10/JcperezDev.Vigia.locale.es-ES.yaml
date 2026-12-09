@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.10.0.schema.json
+PackageIdentifier: JcperezDev.Vigia
+PackageVersion: 0.21.10
+PackageLocale: es-ES
+Publisher: Vigia
+PackageName: Vigia
+License: PolyForm Noncommercial 1.0.0
+ShortDescription: App gratuita para ajustar y vigilar Windows. Cada cambio se hace solo al pulsar un botón, con copia previa y Deshacer.
+ManifestType: locale
+ManifestVersion: 1.10.0

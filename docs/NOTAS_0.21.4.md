@@ -1,0 +1,7 @@
+- Puente 2.0.5 ya no usa herramientas ocultas de Windows para instalar: el servicio de sensores se registra con la API de servicios de Windows (antes, varias llamadas a sc.exe), los accesos directos se crean con la API de accesos directos (antes, PowerShell oculto) y al desinstalar Puente.exe se marca para que Windows lo borre en el próximo reinicio (antes, un cmd.exe oculto). En un PC, Microsoft Defender marcó Puente 2.0.4 como «Behavior:Win32/Persistence.A!ml»: es una detección automática por comportamiento, no un virus (VirusTotal 0 de 71, Microsoft incluido), y ese comportamiento es la sospecha principal. Microsoft no publica la causa exacta.
+- Juegos: el modo juego se lee del interruptor de Configuración de Windows 11. Antes podía decir «Apagado» aunque estuviera encendido.
+- Juegos: si el plan «Vigia» está creado pero Windows usa otro, Vigia lo dice y «Volver al plan de Vigia» lo reactiva sin crear otro.
+- El nombre se escribe «Vigia», sin tilde, en la app, el instalador y el fondo de pantalla.
+- Apoya: se dona con PayPal (tarjeta o cuenta de PayPal). Se abre en el navegador; Vigia no ve el pago.
+- Vigia-Setup.exe cambia de huella porque Puente cambió: SmartScreen puede volver a mostrar «Editor desconocido» hasta que acumule reputación.
+- Firmada con la clave nueva de Vigia. Si tienes 0.20.x, se actualiza primero a 0.21.0 y desde ahí a esta.

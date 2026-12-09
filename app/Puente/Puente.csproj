@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Puente</AssemblyName>
+    <Version>2.0.15</Version>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- lo que se ve en Windows (Administrador de tareas, propiedades del archivo). El nombre interno sigue siendo Puente -->
+    <Product>Instalador de Vigia</Product>
+    <AssemblyTitle>Instalador de Vigia</AssemblyTitle>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Vigia\vigia.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="..\Shared\*.cs" Link="Security\%(Filename)%(Extension)" /></ItemGroup>
+  <!-- Solo para las pruebas automáticas (tools/installer-test.js): rutas y clave de prueba en %TEMP%. Nunca se publica. -->
+  <PropertyGroup Condition="'$(PuenteTest)' == 'true'">
+    <DefineConstants>$(DefineConstants);PUENTE_TEST</DefineConstants>
+    <AssemblyName>Installer-test</AssemblyName>
+  </PropertyGroup>
+  <!-- Servicio SYSTEM «Sensores de Vigia»: la versión pública lo activa desde 0.21.1 (tools/release.sh pasa
+       -p:SensorService=true; decisión del propietario, revisión interna, sin revisión externa: SENSOR_SERVICE_AUDIT.md). -->
+  <PropertyGroup Condition="'$(SensorService)' == 'true'">
+    <DefineConstants>$(DefineConstants);SENSOR_SERVICE</DefineConstants>
+  </PropertyGroup>
+</Project>

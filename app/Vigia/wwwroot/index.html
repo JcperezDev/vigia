@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Vigia</title>
+<link rel="stylesheet" href="app.css">
+<script src="intro.js"></script>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Secciones">
+    <div class="brand">
+      <span class="brand-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/><path class="lid" d="M12 3 20 7.5 12 12 4 7.5Z"/></svg></span>
+      <span>Vigia</span>
+    </div>
+    <button class="nav is-active" data-view="monitor" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Monitor
+    </button>
+    <button class="nav" data-view="simple">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M4 20h16"/></svg>Modo simple
+    </button>
+    <button class="nav" data-view="sug">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z"/></svg>Sugerencias<span class="nav-count" id="sug-count" hidden></span>
+    </button>
+    <p class="rail-sep">Mejorar</p>
+    <button class="nav" data-view="mem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v10M11 7v10M15 7v10M6 17v3M18 17v3"/></svg>Memoria
+    </button>
+    <button class="nav" data-view="tweaks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes
+    </button>
+    <button class="nav" data-view="games">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h4M9 7v4M15 9.5h.01M17.5 11h.01"/><path d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v4a4 4 0 0 1-7.2 2.4L14 15h-4l-.8.9A4 4 0 0 1 2 13.5v-4A4.5 4.5 0 0 1 6.5 5Z"/></svg>Juegos
+    </button>
+    <button class="nav" data-view="bios">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>BIOS
+    </button>
+    <button class="nav" data-view="drivers">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 17v3M11 17v3M15 17v3M7 4v3M17 4v3"/><path d="M12 9.5v4M10 11.5l2 2 2-2"/></svg>Drivers
+    </button>
+    <button class="nav" data-view="apps">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><path d="m14 14 5 5M19 14l-5 5"/></svg>Apps de Windows
+    </button>
+    <button class="nav" data-view="startup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>Inicio de Windows
+    </button>
+    <button class="nav" data-view="storage">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M7 17h.01"/></svg>Almacenamiento
+    </button>
+    <p class="rail-sep">Revisar</p>
+    <button class="nav" data-view="hw">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="M7 8h4v4H7zM14 8h3M14 11h3"/></svg>Equipo
+    </button>
+    <button class="nav" data-view="health">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21Z"/><path d="M8 12.5h2.2l1.3-2.5 2 4 1.2-1.5H16"/></svg>Salud de discos
+    </button>
+    <button class="nav" data-view="net">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.3" r="1.2"/></svg>Red
+    </button>
+    <button class="nav" data-view="diag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M10 4v2M14 4v2"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h4"/></svg>Diagnóstico
+    </button>
+    <p class="rail-sep">Más</p>
+    <button class="nav" data-view="tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.6-.6-.6-2.6 2.6-2.2Z"/></svg>Herramientas
+    </button>
+    <button class="nav" data-view="iso">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>ISO de Windows
+    </button>
+    <button class="nav" data-view="backups">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>Copias de seguridad
+    </button>
+    <div class="rail-end">
+      <button class="nav" data-view="help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>Ayuda
+      </button>
+      <button class="nav nav-support" data-view="support">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg>Apoya Vigia
+      </button>
+      <button class="nav" data-view="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg>Configuración
+      </button>
+      <button class="nav nav-news" id="news-btn" aria-haspopup="dialog" aria-expanded="false" title="Novedades">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="nn-text"><span class="t">Novedades</span><span class="s" id="news-sub">Versión —</span></span>
+        <span class="news-count" id="news-count" hidden></span>
+      </button>
+    </div>
+    <div class="rail-foot" id="privilege"></div>
+  </nav>
+  <div class="news-pop" id="news-pop" role="dialog" aria-label="Novedades" tabindex="-1" hidden>
+    <header class="news-head">
+      <h2>Novedades</h2>
+      <button class="news-x" id="news-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="news-upd" id="news-upd" hidden>
+      <div class="news-upd-text"><span class="t" id="news-upd-t"></span><span class="s" id="news-upd-s"></span></div>
+      <button class="btn primary" id="news-upd-btn" title="Se cierra un momento y vuelve a abrir ya actualizada.">Actualizar</button>
+      <div class="news-upd-bar" id="news-upd-bar" hidden><i></i></div>
+    </div>
+    <ol class="news-list" id="news-list"></ol>
+  </div>
+
+  <main>
+    <section class="view" id="view-monitor">
+      <header class="head">
+        <h1>Monitor</h1>
+        <p class="stale" id="clock" hidden></p>
+      </header>
+
+      <div class="band" role="group" aria-label="Lecturas actuales">
+        <article class="gauge" id="g-cpu">
+          <h2>CPU</h2>
+          <p class="model" id="cpu-name">—</p>
+          <p class="big"><span id="cpu-temp">—</span><small>°C</small></p>
+          <p class="na-why" id="cpu-temp-na" hidden>Temperatura de CPU no disponible.</p>
+          <dl>
+            <div><dt>Carga</dt><dd id="cpu-load">—</dd></div>
+            <div><dt>Reloj</dt><dd id="cpu-clock">—</dd></div>
+            <div><dt>Núcleos</dt><dd id="cpu-cores">—</dd></div>
+          </dl>
+        </article>
+        <article class="gauge" id="g-gpu">
+          <h2>GPU</h2>
+          <p class="model" id="gpu-name">—</p>
+          <p class="big"><span id="gpu-temp">—</span><small>°C</small></p>
+          <dl>
+            <div><dt>Carga</dt><dd id="gpu-load">—</dd></div>
+            <div><dt>Reloj</dt><dd id="gpu-clock">—</dd></div>
+            <div><dt>VRAM</dt><dd id="gpu-vram">—</dd></div>
+          </dl>
+        </article>
+        <article class="gauge" id="g-ram">
+          <h2>Memoria</h2>
+          <p class="model" id="ram-kind">—</p>
+          <p class="big"><span id="ram-used">—</span><small id="ram-total">/ — GB</small></p>
+          <div class="meter" aria-hidden="true"><i id="ram-bar"></i></div>
+          <dl>
+            <div><dt>Velocidad</dt><dd id="ram-speed">—</dd></div>
+            <div><dt>Latencia</dt><dd id="ram-lat" title="CL JEDEC del módulo (SPD) a la velocidad actual">—</dd></div>
+            <div><dt>Canales</dt><dd id="ram-ch">—</dd></div>
+            <div><dt>Temp.</dt><dd id="ram-temp">—</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <section class="chart-wrap" aria-labelledby="chart-title">
+        <header class="chart-head">
+          <h2 id="chart-title">Temperatura y carga</h2>
+          <div class="seg" role="radiogroup" aria-label="Ventana" id="mon-win">
+            <button role="radio" aria-checked="true" data-win="60">1 min</button>
+            <button role="radio" aria-checked="false" data-win="300">5 min</button>
+          </div>
+          <ul class="legend">
+            <li><i class="k-ctemp"></i>CPU °C</li>
+            <li><i class="k-gtemp"></i>GPU °C</li>
+            <li><i class="k-load"></i>Carga CPU %</li>
+          </ul>
+        </header>
+        <canvas id="chart" aria-label="Gráfica de temperatura y carga" role="img"></canvas>
+      </section>
+
+      <section class="box procs" aria-labelledby="pr-title">
+        <header class="procs-head">
+          <h2 id="pr-title">Lo que más consume</h2>
+          <p class="sub" id="pr-sub"></p>
+        </header>
+        <p class="pr-alert" id="pr-alert" hidden></p>
+        <table class="pr-table"><thead><tr><th>Programa</th><th>CPU</th><th>Prom. 30 s</th><th>RAM</th><th></th></tr></thead><tbody id="pr-rows"><tr><td colspan="5" class="empty loading">Midiendo…</td></tr></tbody></table>
+      </section>
+
+      <div class="pawn-ask" id="pawn-ask" hidden>
+        <p><b>¿Quieres ver los grados del procesador?</b> Para eso hace falta PawnIO, un driver de código abierto y firmado que viene con Vigia. Se instala en Windows (nivel de sistema), solo con tu permiso y nunca con un juego abierto. Sin él, todo lo demás funciona igual.</p>
+        <p class="pawn-msg" id="pawn-msg"></p>
+        <div class="row"><button class="btn primary" id="pawn-yes">Instalar PawnIO</button> <button class="btn" id="pawn-no">Ahora no</button></div>
+      </div>
+      <p class="notes" id="notes" hidden></p>
+    </section>
+
+    <section class="view" id="view-storage" hidden>
+      <header class="head"><h1>Almacenamiento</h1></header>
+      <ul class="drives" id="drives"></ul>
+
+      <section class="optsec" aria-labelledby="opt-title">
+        <header class="clean-head optsec-head">
+          <div><h2 id="opt-title">Optimizar unidades</h2></div>
+          <button class="btn" id="o-analyze">Analizar</button>
+        </header>
+        <ul class="vols" id="vols"><li class="empty">Cargando unidades…</li></ul>
+        <p class="sched" id="sched"></p>
+        <section class="oprun" id="oprun" hidden aria-live="polite">
+          <div class="oprun-head"><strong id="op-title"></strong><button class="btn" id="op-cancel">Detener</button></div>
+          <div class="bar big-bar"><i id="op-bar"></i></div>
+          <p class="op-line" id="op-line"></p>
+        </section>
+        <p class="op-result" id="op-result" aria-live="polite"></p>
+      </section>
+
+      <section class="clean" aria-labelledby="clean-title">
+        <header class="clean-head">
+          <div>
+            <h2 id="clean-title">Limpieza</h2>
+          </div>
+          <button class="btn" id="scan">Analizar</button>
+        </header>
+        <ul class="targets" id="targets"><li class="empty">Pulsa Analizar para ver cuánto espacio se puede liberar.</li></ul>
+        <footer class="clean-foot">
+          <p id="clean-total" aria-live="polite"></p>
+          <button class="btn primary" id="run" disabled>Limpiar seleccionado</button>
+        </footer>
+      </section>
+    </section>
+
+    <section class="view" id="view-hw" hidden>
+      <header class="head">
+        <div><h1>Equipo</h1><p class="sub">Qué hay dentro, leído de Windows y de la propia RAM. Lo que no se puede leer sale como N/D.</p></div>
+        <button class="btn" id="hw-reload">Leer otra vez</button>
+      </header>
+      <div class="seg hw-tabs" role="tablist" aria-label="Equipo" id="hw-tabs">
+        <button role="tab" data-tab="cpu" aria-selected="true" aria-checked="true">Procesador</button>
+        <button role="tab" data-tab="board" aria-selected="false" aria-checked="false">Placa</button>
+        <button role="tab" data-tab="mem" aria-selected="false" aria-checked="false">Memoria</button>
+        <button role="tab" data-tab="spd" aria-selected="false" aria-checked="false">SPD</button>
+        <button role="tab" data-tab="gpu" aria-selected="false" aria-checked="false">Gráfica</button>
+        <button role="tab" data-tab="bench" aria-selected="false" aria-checked="false">Velocidad</button>
+      </div>
+      <div id="hw-body" aria-live="polite"><p class="empty">Leyendo el equipo…</p></div>
+    </section>
+
+    <section class="view" id="view-net" hidden>
+      <header class="head">
+        <div><h1>Red</h1></div>
+        <button class="btn primary" id="net-run">Medir mi red</button>
+      </header>
+      <div id="net-hero" class="net-card net-hero" aria-live="polite"><p class="empty">Leyendo la red…</p></div>
+      <p class="sec-msg" id="net-dns-msg"></p>
+      <div class="net-card" id="net-dns" hidden>
+        <div class="net-head"><h2>DNS medidos</h2></div>
+        <div id="net-dns-body"></div>
+      </div>
+      <details class="net-details" id="net-technical">
+        <summary>Detalles de la conexión</summary>
+      <div class="net-grid">
+        <div id="net-adapter" class="net-card"><p class="empty">Leyendo la red…</p></div>
+        <div class="net-card" id="net-checks"><h2>Ajustes de red</h2><p class="empty">Leyendo…</p></div>
+      </div>
+      </details>
+      <details class="net-details" id="net-safety">
+        <summary>Protege tu red</summary>
+      <div class="net-card" id="net-tw">
+        <p class="net-note">Puertas viejas de Windows que en una Wi‑Fi pública se usan para engañarte. No cambian tu ping; todo se deshace.</p>
+        <ul class="net-tw" id="net-tw-list" aria-live="polite"><li class="empty">Leyendo…</li></ul>
+      </div>
+      </details>
+    </section>
+
+    <section class="view" id="view-health" hidden>
+      <header class="head">
+        <div><h1>Salud de discos</h1><p class="sub">Vida útil, horas de uso y sectores dañados.</p></div>
+        <button class="btn" id="h-scan">Escanear</button>
+      </header>
+      <div class="hcards" id="health-list" aria-live="polite"><p class="empty">Escaneando…</p></div>
+    </section>
+
+    <section class="view" id="view-mem" hidden>
+      <header class="head">
+        <div><h1>Memoria</h1><p class="sub">Libera RAM sin cerrar programas.</p></div>
+        <button class="btn primary" id="m-free">Liberar ahora</button>
+      </header>
+      <div class="memmap" aria-hidden="true"><i class="m-used"></i><i class="m-mod"></i><i class="m-stby"></i><i class="m-free"></i></div>
+      <dl class="sysinfo" id="memstats"></dl>
+      <p class="result" id="m-result" aria-live="polite"></p>
+      <div class="cols">
+        <fieldset class="box">
+          <legend>Qué liberar</legend>
+          <label class="chk"><input type="checkbox" data-opt="standby" checked><span><b>Caché en espera de baja prioridad</b>Datos que Windows guardó por si acaso y que casi no usa. Soltarlos no quita memoria a ningún programa.</span></label>
+          <p class="note">Avanzado. Puede dar tirones o lentitud un rato, porque Windows tiene que volver a leer del disco lo que saques. Nunca se hace solo.</p>
+          <label class="chk"><input type="checkbox" data-opt="standbyAll"><span><b>Toda la caché en espera</b>También la de prioridad alta, la que Windows usa más.</span></label>
+          <label class="chk"><input type="checkbox" data-opt="workingSets"><span><b>Memoria de los procesos</b>Saca a disco las páginas que los programas no están usando. Vuelven solas si las necesitan, pero tarda.</span></label>
+          <label class="chk"><input type="checkbox" data-opt="fileCache"><span><b>Caché de archivos del sistema</b>Archivos que Windows dejó abiertos en memoria.</span></label>
+          <label class="chk"><input type="checkbox" data-opt="modified"><span><b>Páginas modificadas</b>Escribe al disco lo pendiente para que esa memoria quede libre.</span></label>
+          <label class="chk"><input type="checkbox" data-opt="combine"><span><b>Combinar páginas repetidas</b>Junta copias idénticas de la misma página.</span></label>
+          <details class="gm-how"><summary>¿Cómo funciona?</summary><p class="note">La caché en espera ya cuenta como disponible: Windows la entrega al momento a quien la pida.</p></details>
+        </fieldset>
+        <fieldset class="box">
+          <legend>Automático</legend>
+          <label class="chk"><input type="checkbox" id="m-auto"><span><b>Liberar sola cuando la memoria pase de <input type="number" id="m-thr" min="50" max="98" step="1" value="60"> %</b>Como máximo una vez cada <input type="number" id="m-int" min="1" max="120" step="1" value="5"> min. Solo suelta la caché de baja prioridad y solo si quedan menos de 2 GB libres. Con un juego abierto no hace nada.</span></label>
+          <label class="chk"><input type="checkbox" id="m-timer"><span><b>Reloj de Windows a 0,5 ms</b>Los juegos que piden un reloj fino reciben el de 0,5 ms en vez del de 1 ms. Con batería se apaga solo, porque gasta más energía. <span id="m-timer-now"></span></span></label>
+          <p class="note">Funciona mientras Vigia esté abierta, también en la bandeja.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="view" id="view-simple" hidden>
+      <header class="head">
+        <div><h1>Modo simple</h1><p class="sub">Contesta con Sí o No. Lo recomendado ya viene marcado: con un clic se aplica todo.</p></div>
+      </header>
+      <div id="sm-ask">
+        <div class="sm-qs" id="sm-qs"><div class="sm-tweaks" id="sm-twlist" hidden></div></div>
+        <section class="box sm-apps">
+          <h2>¿Cuáles apps de Windows usas?</h2>
+          <p class="note">Marca las que usas. Las demás se quitan y se pueden reinstalar desde la Tienda.</p>
+          <div class="sm-applist" id="sm-applist"><p class="empty">Leyendo las apps instaladas…</p></div>
+        </section>
+        <footer class="sm-foot">
+          <p id="sm-count" aria-live="polite"></p>
+          <button class="btn primary" id="sm-go" disabled>Optimizar todo</button>
+        </footer>
+      </div>
+      <section class="sm-run" id="sm-run" hidden aria-live="polite">
+        <div class="ring" id="sm-ring" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-sweep" cx="60" cy="60" r="52"/><circle class="ring-fill" id="sm-arc" cx="60" cy="60" r="52"/></svg>
+          <div class="ring-mid"><b id="sm-pct">0</b><small>%</small></div>
+        </div>
+        <div class="sm-side">
+          <h2 id="sm-title">Optimizando…</h2>
+          <p class="sub" id="sm-now">No apagues el PC. Puedes seguir usándolo.</p>
+          <div class="sm-reboot" id="sm-reboot" hidden>
+            <p id="sm-reboot-t"></p>
+            <div class="ds-act"><button class="btn primary" id="sm-reboot-now">Reiniciar ahora</button><button class="btn" id="sm-reboot-later">Después</button></div>
+          </div>
+          <ol class="stages" id="sm-stages"></ol>
+        </div>
+      </section>
+      <section class="box sm-done" id="sm-done" hidden>
+        <h2 id="sm-done-title"></h2>
+        <p id="sm-done-line"></p>
+        <ul class="sm-problems" id="sm-problems" hidden></ul>
+        <div class="ds-act"><button class="btn" id="sm-again">Volver a las preguntas</button><button class="btn" id="sm-backups">Ver copias</button><button class="btn" id="sm-speed" hidden title="Equipo › Velocidad: mide otra vez y compáralo con antes del Modo simple.">Comparar la velocidad</button></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-tweaks" hidden>
+      <header class="head">
+        <div><h1>Ajustes</h1><p class="sub" id="tw-sub">Cada cambio se puede deshacer.</p></div>
+        <div class="actions">
+          <button class="btn" id="tw-revert" disabled>Deshacer</button>
+          <button class="btn primary" id="tw-apply" disabled>Aplicar</button>
+        </div>
+      </header>
+      <section class="box tw-all">
+        <div><h2 id="tw-all-t">Leyendo…</h2><p class="sub" id="tw-all-p"></p></div>
+        <button class="btn primary" id="tw-all" disabled>Aplicar la mejor configuración</button>
+      </section>
+      <p id="tw-progress" class="tw-progress" role="status" aria-live="polite" aria-busy="false" hidden></p>
+      <p class="result" id="tw-result" aria-live="polite"></p>
+      <details class="tw-one">
+        <summary>Elegir uno por uno</summary>
+        <div id="tw-groups"><p class="empty">Leyendo el estado actual…</p></div>
+        <section class="tw-group pp-box" id="pp-box" hidden>
+          <h2>Plan de energía</h2>
+          <p class="sub">El que usa Windows ahora, y los demás que tienes. Cambiar de plan no crea, borra ni edita ninguno; Vigia guarda cuál usabas y vuelve desde Copias.</p>
+          <ul class="net-tw" id="pp-list"></ul>
+        </section>
+      </details>
+    </section>
+
+    <section class="view" id="view-bios" hidden>
+      <header class="head">
+        <div><h1>BIOS</h1><p class="sub">Tu placa, sus ajustes y lo que conviene para tu CPU.</p></div>
+        <button class="btn" id="bi-reload" hidden>Analizar</button>
+      </header>
+      <section class="box bi-fw" id="bi-fw" hidden><p class="empty">Leyendo la placa…</p></section>
+      <section class="box bi-ask" id="bi-ask" hidden aria-live="polite">
+        <div><h2>¿Quieres configurar la BIOS?</h2><p><span id="bi-ask-t"></span> <span id="bi-ask-how"></span></p></div>
+        <div class="bi-ask-go" id="bi-ask-go"></div>
+      </section>
+      <p class="result" id="bi-result" aria-live="polite"></p>
+      <section class="box bi-max" id="bi-max" hidden></section>
+      <ul class="findings" id="bi-list"></ul>
+      <details class="bi-ok" id="bi-ok" hidden></details>
+      <section class="bs" id="bi-setup" hidden></section>
+      <div id="bi-setup-result" aria-live="polite"></div>
+    </section>
+
+    <section class="view" id="view-drivers" hidden>
+      <header class="head">
+        <div><h1>Drivers</h1><p class="sub">Gráfica y chipset, directo de NVIDIA y AMD.</p></div>
+        <button class="btn" id="dv-check" hidden>Comprobar de nuevo</button>
+      </header>
+      <div class="dv-sum" id="dv-sum" role="status" aria-live="polite" data-tone="busy">
+        <div class="dv-sum-art" id="dv-sum-art" aria-hidden="true"></div>
+        <div class="dv-sum-txt"><strong id="dv-sum-title">Leyendo tus drivers…</strong><p class="result" id="dv-result"></p><i class="scan-bar dv-sum-bar" id="dv-sum-bar" hidden><b></b></i></div>
+      </div>
+      <ul class="dv-list" id="dv-list"></ul>
+    </section>
+
+    <section class="view" id="view-iso" hidden>
+      <header class="head">
+        <div><h1>ISO de Windows</h1><p class="sub">Windows sin apps de relleno ni anuncios.</p></div>
+        <div class="seg iso-ver" role="radiogroup" aria-label="Versión de Windows" id="iso-ver"><button role="radio" data-ver="11" aria-checked="true">Windows 11</button><button role="radio" data-ver="10" aria-checked="false">Windows 10</button></div>
+      </header>
+      <div class="iso-cards">
+        <article class="iso-card" id="iso-c-get" data-tone="blue">
+          <div class="iso-art" aria-hidden="true"><img class="iso-logo" src="marcas/windows-11.svg" alt=""></div>
+          <h2 id="iso-h-get">Windows 11 oficial</h2>
+          <p>La imagen de Microsoft, tal cual. Se baja desde su web dentro de Vigia y trae Home, Pro y las demás ediciones.</p>
+          <ul class="iso-tags"><li>De microsoft.com</li><li>64 bits</li><li id="iso-tag-req">Pide TPM 2.0</li></ul>
+          <p class="iso-state" id="iso-src" aria-live="polite"></p>
+          <section class="oprun" id="iso-dl" hidden aria-live="polite">
+            <div class="oprun-head"><strong id="iso-dl-step"></strong><button class="btn" id="iso-dl-cancel">Cancelar</button></div>
+            <div class="bar big-bar"><i id="iso-dl-bar"></i></div>
+            <p class="sub" id="iso-dl-line"></p>
+          </section>
+          <div class="iso-go"><button class="btn primary" id="iso-ms">Bajar de Microsoft</button><button class="btn" id="iso-pick">Ya la tengo</button></div>
+        </article>
+        <article class="iso-card" id="iso-c-lite" data-tone="amber">
+          <div class="iso-art" aria-hidden="true"><img class="iso-logo" src="marcas/windows-11.svg" alt=""></div>
+          <h2 id="iso-h-lite">Windows 11 sin relleno</h2>
+          <p>Vigia parte de la ISO oficial y la arma en tu PC: sin apps de relleno ni anuncios, y con cuenta local si quieres.</p>
+          <ul class="iso-tags"><li>Sin anuncios</li><li>Cuenta local</li><li>Sin BitLocker automático</li></ul>
+          <p class="iso-state" id="iso-lite-hint">Si aún no tienes la oficial, Vigia la baja primero de Microsoft y sigue sola.</p>
+          <div class="iso-go"><button class="btn" id="iso-lite-go">Elegir qué cambia</button></div>
+        </article>
+        <article class="iso-card" id="iso-c-usb" data-tone="green">
+          <div class="iso-art" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="1.6"/><path d="M9 9V3.5h6V9M10.6 5.6h.01M13.4 5.6h.01"/></svg></div>
+          <h2>Pasar a un USB</h2>
+          <p>Vigia pasa la ISO a una memoria USB para instalar Windows desde ella, sin programas aparte.</p>
+          <ul class="iso-tags"><li>USB de 8 GB o más</li><li>UEFI y PCs antiguos</li><li class="warn">Borra la memoria</li></ul>
+          <div class="iso-go"><button class="btn" id="iso-usb-go">Preparar el USB</button></div>
+        </article>
+      </div>
+      <section class="tw-group" id="iso-opts" hidden>
+        <h2>Qué cambia</h2>
+        <div class="box">
+          <label class="chk iso-ed-row"><span></span><span><b>Edición</b><select class="st-select" id="iso-ed" aria-label="Edición de Windows"></select><span class="iso-hint">Solo se queda la que elijas; así la ISO pesa menos.</span></span></label>
+          <label class="chk"><input type="checkbox" id="iso-ads" checked><span><b>Sin anuncios ni apps sugeridas</b><span>Windows no instala Candy Crush y compañía al entrar por primera vez, ni pone recomendaciones en Inicio.</span></span></label>
+          <div class="chk iso-local-row"><input type="checkbox" id="iso-local" checked><span><b><label for="iso-local">Cuenta local, sin cuenta de Microsoft</label></b><span>No pide cuenta de Microsoft al instalar.</span><span class="iso-user-wrap" id="iso-user-row"><label class="iso-user-lbl" for="iso-user">Nombre de la cuenta</label><input type="text" class="iso-user" id="iso-user" maxlength="20" placeholder="Tu nombre" aria-label="Nombre de la cuenta" autocomplete="off" spellcheck="false"><span class="iso-hint" id="iso-user-hint">Si lo dejas vacío, Windows te lo pide al instalar.</span></span></span></div>
+          <label class="chk" id="iso-skip-row"><input type="checkbox" id="iso-skip"><span><b>Instalar en PCs sin TPM 2.0, Secure Boot ni 4 GB de RAM</b><span>Para PCs viejos. Microsoft no da soporte en esos equipos y pueden quedarse sin las actualizaciones grandes.</span></span></label>
+          <label class="chk"><input type="checkbox" id="iso-tele" checked><span><b>Sin recopilación de datos</b><span>Se salta las preguntas de privacidad al instalar y deja lo que se envía a Microsoft en lo mínimo que permite Windows. También apaga el ID de publicidad y el historial de actividad.</span></span></label>
+          <label class="chk"><input type="checkbox" id="iso-bitlocker" checked><span><b>Sin cifrado automático del disco (BitLocker)</b><span>Windows no cifra el disco solo al instalarse. Si quieres BitLocker, lo activas tú después.</span></span></label>
+          <details class="iso-apps"><summary id="iso-apps-sum">Apps que se quitan</summary><div id="iso-apps"></div></details>
+        </div>
+      </section>
+      <section class="tw-group" id="iso-go" hidden>
+        <h2>Crear la ISO sin relleno</h2>
+        <div class="box iso-step">
+          <p class="sub" id="iso-out"></p>
+          <div class="ds-act"><button class="btn" id="iso-saveas">Cambiar…</button><button class="btn primary" id="iso-build">Crear ISO</button></div>
+        </div>
+        <p class="src iso-note">Tarda entre 15 y 40 minutos y usa mucho el disco. Corre con prioridad baja, pero mejor no jugar mientras.</p>
+        <section class="oprun" id="iso-run" hidden aria-live="polite">
+          <div class="oprun-head"><strong id="iso-step"></strong><button class="btn" id="iso-cancel">Cancelar</button></div>
+          <div class="bar big-bar"><i id="iso-bar"></i></div>
+          <p class="op-line" id="iso-line"></p>
+        </section>
+        <p class="op-result" id="iso-result" aria-live="polite"></p>
+      </section>
+      <section class="tw-group" id="iso-usb">
+        <h2>Preparar el USB</h2>
+        <div class="box usb-steps">
+          <div class="usb-step"><span class="usb-n" aria-hidden="true">1</span><div class="usb-txt"><b>La ISO</b><p class="sub" id="usb-iso">Bájala de Microsoft desde aquí o elige una que ya tengas. Si acabas de crear una, ya está puesta.</p></div><div class="usb-btns"><button class="btn" id="usb-ms">Bajar de Microsoft</button><button class="btn" id="usb-pick">Elegir ISO…</button></div></div>
+          <div class="usb-step"><span class="usb-n" aria-hidden="true">2</span><div class="usb-txt"><b>La memoria</b><p class="sub" id="usb-none">Conecta una memoria USB de 8 GB o más. Vigia la ve sola al conectarla.</p><select class="st-select" id="usb-drive" aria-label="Memoria USB" hidden></select></div><button class="btn" id="usb-refresh">Analizar</button></div>
+          <div class="usb-step"><span class="usb-n" aria-hidden="true">3</span><div class="usb-txt"><b>Pasar la ISO</b><p class="sub">Se borra todo lo que tenga la memoria.</p><label class="chk usb-legacy"><input type="checkbox" id="usb-legacy"><span><b>También para PCs antiguos (BIOS)</b><span>Para PCs sin UEFI. La memoria sigue arrancando en los modernos.</span></span></label><label class="chk usb-legacy" id="usb-skip-row"><input type="checkbox" id="usb-skip"><span><b>Instalar en PCs sin TPM 2.0, Secure Boot ni 4 GB de RAM</b><span>Solo Windows 11. Para PCs viejos. Microsoft no da soporte a esos equipos.</span></span></label><div class="chk usb-legacy iso-local-row"><input type="checkbox" id="usb-local"><span><b><label for="usb-local">Cuenta local, sin cuenta de Microsoft</label></b><span>No pide cuenta de Microsoft al instalar.</span><span class="iso-user-wrap" id="usb-user-row" hidden><label class="iso-user-lbl" for="usb-user">Nombre de la cuenta</label><input type="text" class="iso-user" id="usb-user" maxlength="20" placeholder="Tu nombre" aria-label="Nombre de la cuenta" autocomplete="off" spellcheck="false"><span class="iso-hint" id="usb-user-hint"></span></span></span></div></div><button class="btn primary" id="usb-go" disabled>Pasar a un USB</button></div>
+        </div>
+        <section class="oprun" id="usb-run" hidden aria-live="polite">
+          <div class="oprun-head"><strong id="usb-step"></strong><button class="btn" id="usb-cancel">Cancelar</button></div>
+          <div class="bar big-bar"><i id="usb-bar"></i></div>
+          <p class="op-line" id="usb-line"></p>
+        </section>
+        <p class="op-result" id="usb-result" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="view" id="view-apps" hidden>
+      <header class="head">
+        <div><h1>Apps de Windows</h1><p class="sub">Desinstala programas y quita apps que no usas. Lo que Windows necesita no se puede quitar y queda aparte.</p></div>
+        <div class="ds-act"><button class="btn" id="ap-export" disabled>Exportar lista</button><button class="btn" id="ap-scan">Analizar</button></div>
+      </header>
+      <div class="ap-top">
+        <div class="seg ap-tabs" role="radiogroup" aria-label="Qué ver" id="ap-tabs">
+          <button type="button" role="radio" data-tab="programs" aria-checked="true">Programas <small id="ap-n-programs"></small></button>
+          <button type="button" role="radio" data-tab="apps" aria-checked="false">Apps de Windows <small id="ap-n-apps"></small></button>
+        </div>
+        <input type="search" id="ap-q" placeholder="Buscar" aria-label="Buscar" autocomplete="off" spellcheck="false">
+        <label class="ap-idle"><span>Sin usar desde hace</span><select class="st-select" id="ap-idle" aria-label="Sin usar desde hace">
+          <option value="0">Cualquier tiempo</option><option value="30">1 mes</option><option value="90">3 meses</option><option value="180">6 meses</option><option value="365">1 año</option>
+        </select></label>
+        <button class="btn" id="ap-rec" hidden>Marcar las recomendadas</button>
+      </div>
+      <p class="src ap-idle-note" id="ap-idle-note" hidden></p>
+      <p class="src ap-tab-note" id="ap-tab-note">Cada programa se desinstala con su propio desinstalador: tú confirmas en su ventana.</p>
+      <div class="ap-warn" id="ap-warn" hidden></div>
+      <div class="ap-none" id="ap-none" hidden></div>
+      <p class="result" id="ap-result" aria-live="polite"></p>
+      <section class="ap-left" id="ap-left" hidden aria-labelledby="ap-left-h">
+        <h2 id="ap-left-h">Lo que dejó</h2>
+        <p class="src" id="ap-left-sub"></p>
+        <ul class="rows" id="ap-left-list"></ul>
+        <p class="src ap-left-note">Las carpetas van a la Papelera de reciclaje (de ahí las recuperas). Las claves del registro se guardan antes en Copias de seguridad. Lo que es de todo el equipo (Archivos de programa, ProgramData y su registro) necesita administrador: con Vigia como administrador también se quita; si no, solo se enseña.</p>
+        <div class="ds-act"><button class="btn" id="ap-left-close" type="button">Dejarlo así</button><button class="btn primary" id="ap-left-go" type="button" disabled>Quitar lo marcado</button><button class="btn" id="ap-left-undo" type="button" hidden>Volver a poner el registro</button></div>
+        <p class="result" id="ap-left-result" aria-live="polite"></p>
+      </section>
+      <ul class="rows ap-list" id="ap-list"><li class="empty">Buscando apps instaladas…</li></ul>
+      <p class="src ap-more" id="ap-more" hidden></p>
+      <div class="ap-bar" id="ap-bar" hidden>
+        <span id="ap-bar-t"></span>
+        <div class="ds-act"><button class="btn" id="ap-clear">Cancelar</button><button class="btn primary" id="ap-review" disabled>Revisar selección</button></div>
+      </div>
+      <section class="ap-plan" id="ap-plan" hidden aria-labelledby="ap-plan-h">
+        <h2 id="ap-plan-h">Antes de quitar nada</h2>
+        <dl class="ap-sum" id="ap-sum"></dl>
+        <ul class="rows" id="ap-plan-list"></ul>
+        <label class="chk ap-ok"><input type="checkbox" id="ap-agree"><span>Leí el plan: quitar exactamente esto.</span></label>
+        <label class="chk ap-ok" id="ap-agree2-row" hidden><input type="checkbox" id="ap-agree2"><span>Entiendo que quitar el aprovisionamiento afecta a los usuarios nuevos de este PC.</span></label>
+        <div class="ds-act"><button class="btn" id="ap-back">Volver</button><button class="btn primary" id="ap-go" disabled>Quitar ahora</button><button class="btn" id="ap-stop" hidden>Cancelar lo que falta</button></div>
+        <ul class="stages ap-steps" id="ap-steps" hidden></ul>
+        <p class="result" id="ap-run-result" aria-live="polite"></p>
+      </section>
+      <details class="ap-hist" id="ap-hist" hidden>
+        <summary>Historial de apps quitadas</summary>
+        <p class="src">Es un registro de lo que se hizo, no una copia de las apps ni de sus datos. «Recuperar» solo aparece cuando hay una forma real de hacerlo hoy.</p>
+        <ul class="rows" id="ap-hist-list"></ul>
+      </details>
+      <p class="src ap-note" id="ap-note" hidden></p>
+    </section>
+
+    <section class="view" id="view-startup" hidden>
+      <header class="head">
+        <div><h1>Inicio de Windows</h1><p class="sub" id="su-sub">Lo que arranca al encender el PC.</p></div>
+        <div class="head-act"><label class="su-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="su-find" placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off"></label><button class="btn" id="su-all" hidden>Apagar todos los programas</button><button class="btn" id="su-reload">Analizar</button></div>
+      </header>
+      <p class="src su-all-note" id="su-all-note" hidden>Apaga todos los programas que arrancan solos, menos Vigia y lo que el PC necesita: antivirus, drivers, ventiladores, antitrampas, Bluetooth y teclado. Los vuelves a encender cuando quieras.</p>
+      <p class="result" id="su-result" aria-live="polite"></p>
+      <div id="su-groups"><p class="empty">Leyendo lo que arranca con Windows…</p></div>
+    </section>
+
+    <section class="view" id="view-games" hidden>
+      <header class="head">
+        <div><h1>Juegos</h1></div>
+        <button class="btn" id="gm-reload">Analizar</button>
+      </header>
+      <p class="result" id="gm-result" aria-live="polite"></p>
+      <section class="tw-group">
+        <h2>Tu PC para jugar <span class="pill" id="gm-rig-sum"></span></h2>
+        <p class="result" id="gm-rig-msg" aria-live="polite"></p>
+        <ul class="findings" id="gm-rig"><li class="empty">Revisando…</li></ul>
+      </section>
+      <section class="tw-group" id="nv-box" hidden>
+        <div class="nv-top">
+          <div class="nv-id">
+            <h2>Tarjeta gráfica NVIDIA</h2>
+            <p class="nv-gpu"><span id="nv-gpu"></span><span class="nv-sum" id="nv-sum" hidden></span></p>
+          </div>
+          <button class="btn ghost nv-drv" id="nv-driver" type="button">Buscar driver nuevo</button>
+        </div>
+        <p class="sub gm-note nv-note">Cambias solo lo que elijas; Vigia guarda antes cómo estaba.</p>
+        <ul class="rows nv-rows" id="nv-list"><li class="empty">Leyendo el driver…</li></ul>
+        <div class="gm-ctl nv-ctl">
+          <button class="btn" id="nv-play" type="button">Marcar los valores para jugar</button>
+          <button class="btn primary" id="nv-apply" type="button" disabled>Aplicar cambios</button>
+          <button class="btn ghost" id="nv-factory" type="button">Todo de fábrica</button>
+        </div>
+        <p class="result" id="nv-msg" aria-live="polite"></p>
+      </section>
+      <section class="tw-group">
+        <h2>Tus juegos <span class="pill" id="gl-sum"></span></h2>
+        <p class="sub">Ajustes de Windows para cada juego. Todo se puede deshacer.</p>
+        <ul class="rows" id="gl-list"><li class="empty">Buscando juegos…</li></ul>
+        <p class="result" id="gl-msg" aria-live="polite"></p>
+        <div class="gl-add">
+          <button class="btn" id="gl-add" type="button">Agregar juego</button>
+          <span class="sub">¿Falta alguno? Elige su .exe.</span>
+        </div>
+      </section>
+      <section class="box stretch" id="ds-box">
+        <div>
+          <h2>Resolución</h2>
+          <p class="sub" id="ds-sub">Leyendo la pantalla…</p>
+        </div>
+        <div class="ds-act">
+          <select id="ds-mode" aria-label="Resolución"></select>
+          <select id="ds-hz" aria-label="Hz"></select>
+          <span class="ds-custom" id="ds-custom" hidden><input type="number" id="ds-w" min="640" step="2" aria-label="Ancho"> × <input type="number" id="ds-h" min="480" step="2" aria-label="Altura"></span>
+          <button class="btn primary" id="ds-apply" disabled>Aplicar</button>
+          <button class="btn" id="ds-restore" hidden>Volver a la normal</button>
+        </div>
+        <input type="checkbox" id="ds-games" checked hidden>
+        <p class="sub ds-gpu" id="ds-gpu"></p>
+        <div class="ds-confirm" id="ds-confirm" hidden>
+          <p>¿Se ve bien? Si no confirmas, vuelve sola en <b id="ds-count">15</b> s.</p>
+          <button class="btn primary" id="ds-keep">Dejarla</button>
+          <button class="btn" id="ds-undo">Volver ya</button>
+        </div>
+        <p class="result ds-result" id="ds-result" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="view" id="view-backups" hidden>
+      <header class="head">
+        <div><h1>Copias de seguridad</h1><p class="sub" id="bk-sub">Cómo estaba todo antes de cada cambio.</p></div>
+        <button class="btn" id="bk-reload">Analizar</button>
+      </header>
+      <p class="result" id="bk-result" aria-live="polite"></p>
+      <div class="bk-original" id="bk-original"><p class="src">Leyendo…</p></div>
+      <h2 class="bk-h">Cambios</h2>
+      <ul class="rows" id="bk-list"><li class="empty">Leyendo copias…</li></ul>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <header class="head">
+        <div><h1>Configuración</h1><p class="sub">Actualizaciones, inicio con Windows, datos de uso e idioma.</p></div>
+      </header>
+      <section class="tw-group">
+        <h2>Actualizaciones</h2>
+        <div class="panel st-panel">
+          <div class="st-line">
+            <div><strong id="st-ver">Versión —</strong><p class="sub" id="st-state">Se descarga, se comprueba la firma y Vigia se reinicia sola.</p></div>
+            <button class="btn" id="st-check">Buscar actualizaciones</button>
+          </div>
+          <div class="st-new" id="st-new" hidden>
+            <strong id="st-new-title"></strong>
+            <p class="st-notes" id="st-notes"></p>
+            <button class="btn primary" id="st-run">Actualizar ahora</button>
+          </div>
+          <label class="chk"><input type="checkbox" id="st-auto"><span>Buscar actualizaciones automáticamente</span></label>
+        </div>
+      </section>
+      <section class="tw-group">
+        <h2>Al iniciar Windows</h2>
+        <div class="panel st-panel">
+          <label class="chk"><input type="checkbox" id="st-boot"><span>Abrir Vigia al iniciar Windows</span></label>
+          <p class="sub" id="st-admin-info">Vigia se ejecuta completa como administrador. Al iniciar Windows queda en la bandeja, sin abrir la ventana. Si apagas esta opción, se queda apagada.</p>
+          <p class="result" id="st-boot-msg" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="tw-group">
+        <h2>Reporte para soporte</h2>
+        <div class="panel st-panel">
+          <div class="st-line">
+            <div><p class="sub">Si algo falla, copia el reporte y pégalo en el chat de soporte. Este reporte no se envía solo: lo copias tú, y tu nombre de usuario sale tapado.</p></div>
+            <button class="btn" id="st-report">Copiar reporte</button>
+          </div>
+          <p class="result" id="st-report-msg" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="tw-group">
+        <h2>Datos de uso</h2>
+        <div class="panel st-panel">
+          <label class="chk"><input type="checkbox" id="st-tel"><span><b>Enviar datos de uso anónimos</b>Una vez al día Vigia envía qué pantallas y funciones usas, cuánto tiempo la tuviste abierta, tu versión de Windows y la de Vigia. Si algo falla, envía el error, y así se arregla. Nunca envía tus archivos, tus carpetas, tu nombre de usuario ni el de tu PC. Si lo apagas, no se cuenta ni se guarda nada.</span></label>
+          <div class="st-line">
+            <div><strong>Lo que se envía</strong><p class="sub">Exactamente lo que sale de tu PC, palabra por palabra.</p></div>
+            <button class="btn" id="st-tel-show">Ver</button>
+          </div>
+          <pre class="st-tel" id="st-tel-json" hidden></pre>
+          <p class="result" id="st-tel-msg" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="tw-group">
+        <h2>Idioma</h2>
+        <div class="panel st-panel">
+          <div class="st-line">
+            <div><strong>Idioma de Vigia</strong></div>
+            <select id="st-lang" class="st-select"><option value="auto">Automático</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="wall" id="wall" aria-labelledby="wall-h">
+        <img class="wall-img" src="fondo.jpg" alt="Fondo de VigiaOS: curvas de nivel oscuras con el nombre al centro" width="320" height="180">
+        <div class="wall-body">
+          <h2 id="wall-h">Fondo de pantalla</h2>
+          <div class="ds-act"><button class="btn" id="wall-set">Poner el fondo</button><button class="btn" id="wall-back" hidden>Volver al fondo de antes</button></div>
+          <p class="result" id="wall-result" aria-live="polite"></p>
+        </div>
+      </section>
+      <details class="ptr" id="ptr">
+        <summary><h2 id="ptr-h">Puntero del ratón</h2><p class="sub">Cambia la flecha del ratón en todo Windows. Antes de cambiarla, Vigia guarda la que tienes para que puedas volver.</p></summary>
+        <div class="ptr-wrap">
+          <div class="ptr-side">
+            <div class="ptr-prev"><canvas id="ptr-prev" width="128" height="128" aria-label="Vista previa del puntero"></canvas></div>
+            <p class="ptr-name"><span id="ptr-n1">Clásica</span> · <span id="ptr-n2">Blanco</span></p>
+            <label class="chk"><input type="checkbox" id="ptr-hand"><span><b>También en enlaces y botones</b>Cambia también la mano que sale encima de enlaces y botones.</span></label>
+            <div class="ptr-act">
+              <button class="btn primary" id="ptr-set">Usar este puntero</button>
+              <button class="btn" id="ptr-back" hidden>Volver al de antes</button>
+              <button class="btn" id="ptr-win" hidden>Poner el de Windows</button>
+            </div>
+            <p class="ptr-size">El tamaño lo eliges en Windows y el puntero de Vigia lo respeta. <button class="linkish" id="ptr-size">Cambiar el tamaño</button></p>
+            <p class="result" id="ptr-result" aria-live="polite"></p>
+          </div>
+          <div class="ptr-main">
+            <div class="seg" role="radiogroup" aria-label="Cómo hacer el puntero" id="ptr-tabs">
+              <button role="radio" aria-checked="true" data-tab="styles">Estilos</button>
+              <button role="radio" aria-checked="false" data-tab="draw">Dibujar</button>
+              <button role="radio" aria-checked="false" data-tab="img">Subir imagen</button>
+            </div>
+            <div id="ptr-styles">
+              <div class="ptr-cats" id="ptr-cats" role="radiogroup" aria-label="Tipo de puntero"></div>
+              <div class="ptr-grid" id="ptr-grid" role="radiogroup" aria-label="Estilos de puntero"></div>
+            </div>
+            <div id="ptr-draw" hidden>
+              <div class="ptr-pal" id="ptr-pal" role="radiogroup" aria-label="Color del lápiz"></div>
+              <canvas id="ptr-pad" width="320" height="320" aria-label="Cuadrícula de 16 × 16 para dibujar el puntero"></canvas>
+              <p class="sub">Clic para pintar y clic derecho para borrar.</p>
+              <button class="btn" id="ptr-clear">Borrar todo</button>
+            </div>
+            <div id="ptr-img" hidden>
+              <input type="file" id="ptr-file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp">
+              <p class="sub">Mejor una imagen PNG con fondo transparente. La imagen no sale de tu PC: Vigia la convierte en puntero aquí mismo.</p>
+            </div>
+            <label class="chk" id="ptr-center-row" hidden><input type="checkbox" id="ptr-center"><span><b>La punta es el centro</b>Para miras y círculos. Si no, la punta es la esquina de arriba a la izquierda.</span></label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="view" id="view-help" hidden>
+      <header class="head">
+        <div><h1>Ayuda</h1><p class="sub">Qué hace cada sección y cuándo usarla.</p></div>
+        <button class="btn primary" id="hp-tour">Ver el recorrido</button>
+      </header>
+
+      <section class="hp-start" aria-labelledby="hp-start-h">
+        <h2 id="hp-start-h">Si es tu primera vez</h2>
+        <ol class="hp-steps">
+          <li><button class="hp-go" data-go="sug">Abre Sugerencias</button><span>Revisa tu PC y te dice qué mejorar y por qué. No cambia nada.</span></li>
+          <li><button class="hp-go" data-go="tweaks">Elige tus ajustes</button><span>Marca los que quieras y pulsa Aplicar. Vigia guarda una copia antes.</span></li>
+          <li><button class="hp-go" data-go="backups">¿No te gustó? Vuelve atrás</button><span>En Copias de seguridad, «Volver a como estaba» deshace lo que hizo Vigia.</span></li>
+        </ol>
+      </section>
+
+      <section class="tw-group">
+        <details class="tw-one">
+          <summary>Las secciones</summary>
+        <dl class="hp-guide" id="hp-guide">
+          <div><dt><button class="hp-go" data-go="monitor">Monitor</button></dt><dd>Uso y temperatura de CPU, tarjeta gráfica, RAM y discos. Úsalo con un juego abierto para ver qué se llena primero.</dd></div>
+          <div><dt><button class="hp-go" data-go="simple">Modo simple</button></dt><dd>Te pregunta cada cambio uno por uno, con Sí o No, y solo hace lo que aceptas. Antes guarda una copia.</dd></div>
+          <div><dt><button class="hp-go" data-go="sug">Sugerencias</button></dt><dd>Lo que se puede mejorar fuera de Vigia: cable en vez de Wi‑Fi, la frecuencia de la pantalla, la RAM a su velocidad, discos con errores.</dd></div>
+          <div><dt><button class="hp-go" data-go="mem">Memoria</button></dt><dd>Libera RAM sin cerrar programas, solo con lo que marques. Lo automático viene apagado y nunca actúa con un juego abierto.</dd></div>
+          <div><dt><button class="hp-go" data-go="tweaks">Ajustes</button></dt><dd>Ajustes de Windows para jugar, cada uno explicado y con su fuente. Los recomendados vienen marcados; los que tenían riesgo se quitaron.</dd></div>
+          <div><dt><button class="hp-go" data-go="games">Juegos</button></dt><dd>Resolución para jugar, normal o estirada (si no confirmas que se ve bien, vuelve sola), y lo que tu PC tiene sin aprovechar para jugar, con botón para arreglarlo.</dd></div>
+          <div><dt><button class="hp-go" data-go="bios">BIOS</button></dt><dd>Revisa qué conviene encender en la BIOS (EXPO/XMP, Resizable BAR…) y te dice dónde está en tu placa. Si tu placa lo permite, algunos se cambian desde aquí y se aplican al reiniciar.</dd></div>
+          <div id="hp-drivers"><dt><button class="hp-go" data-go="drivers">Drivers</button></dt><dd>Gráfica y chipset de NVIDIA y AMD. Al abrir la sección pregunta la última versión a la web de NVIDIA y AMD; no baja ni instala nada. Instalar va con tu botón: firma comprobada y punto de restauración antes. Sonido, red, Wi-Fi y demás llegan por Windows Update. <button class="btn hp-wu" id="hp-wu">Abrir Windows Update</button></dd></div>
+          <div><dt><button class="hp-go" data-go="apps">Apps de Windows</button></dt><dd>Quita apps que trae Windows y no usas, solo de tu usuario. Se pueden volver a instalar desde Microsoft Store.</dd></div>
+          <div><dt><button class="hp-go" data-go="startup">Inicio de Windows</button></dt><dd>Lo que arranca solo al encender el PC. Apagar no borra nada: se vuelve a encender con un clic.</dd></div>
+          <div><dt><button class="hp-go" data-go="storage">Almacenamiento</button></dt><dd>Borra temporales de más de 24 horas (lo que esté en uso se salta) y optimiza las unidades con la herramienta de Windows: TRIM en SSD, desfragmentar solo discos duros que lo necesiten. La Papelera y las cachés de shaders solo se tocan si las marcas.</dd></div>
+          <div><dt><button class="hp-go" data-go="health">Salud de discos</button></dt><dd>Vida útil, horas de uso y errores de cada disco. Solo lee.</dd></div>
+          <div><dt><button class="hp-go" data-go="diag">Diagnóstico</button></dt><dd>Errores de Windows de los últimos 7 días explicados, qué programas se cerraron y por qué, y el estado de seguridad de Windows: antivirus, firewall, UAC, TPM, BitLocker. Solo lee.</dd></div>
+          <div><dt><button class="hp-go" data-go="tools">Herramientas</button></dt><dd>Paneles de Windows a mano, reparaciones de Windows con aviso antes, y programas de diagnóstico conocidos que se instalan con WinGet solo si lo confirmas.</dd></div>
+          <div><dt><button class="hp-go" data-go="iso">ISO de Windows</button></dt><dd>Crea una ISO de Windows sin apps de relleno ni anuncios y la pasa a un USB. El nombre y la contraseña los pones tú al instalar; la ISO no guarda ninguno.</dd></div>
+          <div><dt><button class="hp-go" data-go="backups">Copias de seguridad</button></dt><dd>Una copia por cada cambio, más la del estado de tu PC antes de instalar Vigia. Antes de restaurar te dice lo que no se puede devolver solo, como apps quitadas.</dd></div>
+          <div><dt><button class="hp-go" data-go="settings">Configuración</button></dt><dd>Actualizaciones, inicio con Windows e idioma.</dd></div>
+          <div><dt><button class="hp-go" data-go="support">Apoya Vigia</button></dt><dd>Vigia es gratis y sin anuncios. Si te sirve, puedes ayudar así.</dd></div>
+        </dl>
+        </details>
+      </section>
+
+      <section class="tw-group">
+        <h2>Preguntas</h2>
+        <div class="hp-faq">
+          <details><summary>¿Puede romper Windows?</summary><p>No. Cada cambio se guarda antes de hacerlo y, si Vigia no puede guardar la copia, no cambia nada. Los ajustes que tenían riesgo se quitaron y nada se aplica sin que tú lo pidas. En la BIOS solo cambia lo que tú elijas, después de avisarte del riesgo, y nunca toca Secure Boot ni TPM. No apaga Defender y no frena las actualizaciones de seguridad.</p></details>
+          <details><summary>¿Gasta recursos mientras juego?</summary><p>Minimizada deja de dibujar y lee el PC muy de vez en cuando: en nuestras pruebas, unos 50 MB de RAM y menos del 0,2 % de un núcleo. Si la cierras, se queda junto al reloj gastando lo mismo.</p></details>
+          <details><summary>¿Hace falta una cuenta?</summary><p>No. Vigia no pide correo ni registro, y nada de lo que envía dice quién eres: datos de uso anónimos una vez al día (los apagas en Configuración › Datos de uso), la pregunta a GitHub de si hay versión nueva y, si pulsas «Medir velocidad» en Red, datos de prueba con el servidor de velocidad de Cloudflare.</p></details>
+          <details><summary>¿Por qué pide permisos de administrador?</summary><p>Para leer las temperaturas y cambiar ajustes del sistema. Sin permisos, el Monitor y las secciones de solo lectura funcionan igual.</p></details>
+          <details><summary>¿Cómo la quito?</summary><p>Desde Configuración de Windows › Apps › Vigia › Desinstalar. Antes, si quieres, usa «Volver a como estaba» en Copias de seguridad.</p></details>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-support" hidden>
+      <header class="head">
+        <div><h1>Apoya Vigia</h1><p class="sub">Vigia es gratis y sin anuncios. Si te sirve, puedes ayudar así.</p></div>
+      </header>
+
+      <section class="sp-give sp-solo">
+        <h2>Donar</h2>
+        <div class="sp-links" id="sp-links"><p class="empty">Cargando…</p></div>
+      </section>
+
+      <ul class="sp-free">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+          <strong>Dale una estrella en GitHub</strong>
+          <button class="btn" id="sp-star">Abrir GitHub</button>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/></svg>
+          <strong>Compártela</strong>
+          <button class="btn" id="sp-share">Copiar enlace</button>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z"/></svg>
+          <strong>Cuéntanos qué podría mejorar</strong>
+          <button class="btn" id="sp-idea">Dar una idea</button>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M12 8v3M12 13.5h.01"/></svg>
+          <strong>Cuéntanos qué falla</strong>
+          <button class="btn" id="sp-issue">Reportar</button>
+        </li>
+      </ul>
+      <p class="result" id="sp-result" aria-live="polite"></p>
+    </section>
+
+    <section class="view" id="view-tools" hidden>
+      <header class="head">
+        <div><h1>Herramientas</h1><p class="sub" id="tl-sub">Herramientas de Windows y programas conocidos. Vigia solo los abre.</p></div>
+      </header>
+      <p class="result" id="tl-result" aria-live="polite"></p>
+      <div id="tl-groups"></div>
+    </section>
+
+    <section class="view" id="view-sug" hidden>
+      <header class="head">
+        <div><h1>Sugerencias</h1><p class="sub" id="sug-sub">Revisa el rendimiento y la estabilidad de tu PC y te dice qué puedes mejorar. Revisar no cambia nada.</p></div>
+      </header>
+      <div class="card chk-sum" id="chk-sum">
+        <div class="chk-gauge scanning" id="chk-gauge" role="img" aria-label="Revisando…">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="chk-track" cx="60" cy="60" r="52"/><circle class="chk-arc" id="chk-arc" cx="60" cy="60" r="52"/><circle class="chk-tail" cx="60" cy="60" r="52" pathLength="100"/><circle class="chk-sweep" cx="60" cy="60" r="52" pathLength="100"/></svg>
+          <div class="chk-num"><b id="chk-score" data-loading="1"><i class="chk-dots"><i></i><i></i><i></i></i></b><span>Salud</span></div>
+        </div>
+        <div class="chk-text">
+          <h2 id="chk-head">Revisando…</h2>
+          <p class="sub" id="chk-counts"></p>
+          <details class="chk-how"><summary>Cómo se calcula</summary><p>Empieza en 100 y resta 20 por cada problema grave, 8 por cada cosa para arreglar y 2 por cada sugerencia. Lo que está bien no resta, ni los avisos que no son un problema (servicios, dispositivos apagados a propósito, driver estándar, DNS o el historial de errores del disco). Es una guía para ordenar las recomendaciones, no una medición del rendimiento.</p></details>
+        </div>
+        <div class="chk-acts">
+          <button class="btn primary" id="chk-fixall" hidden>Arreglar lo posible</button>
+          <button class="btn" id="s-run">Revisar de nuevo</button>
+          <button class="btn" id="chk-copy" disabled>Copiar resumen</button>
+        </div>
+      </div>
+      <p class="result" id="sug-msg" aria-live="polite"></p>
+      <div class="chk-groups" id="sugs"><div class="chk-scan" id="chk-scan"><p class="chk-scan-lead">Revisando la red, la CPU, la GPU, la memoria, los discos y los drivers…</p><ol class="chk-steps" aria-hidden="true"><li><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01"/></svg><span>Red</span></li><li><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span>CPU</span></li><li><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h3.5M15 12h3.5M15 14.5h3.5M5 17v2.5M9 17v2.5"/></svg><span>GPU</span></li><li><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7V5M11 7V5M15 7V5M19 7V5M7 17v2M17 17v2"/></svg><span>Memoria</span></li><li><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 11h.01M8 18h2"/></svg><span>Discos</span></li><li><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L4 17v3h3l5.5-5.4a4 4 0 0 0 5.2-5.3l-2.4 2.4-2.3-.4-.4-2.3z"/></svg><span>Drivers</span></li></ol><div class="chk-scan-bar"></div></div></div>
+    </section>
+    <section class="view" id="view-diag" hidden>
+      <header class="head">
+        <div><h1>Diagnóstico</h1><p class="sub" id="diag-sub">Eventos y seguridad de Windows. Solo lectura.</p></div>
+        <button class="btn" id="d-run">Analizar</button>
+      </header>
+      <div class="card dg-sum" id="dg-sum" aria-live="polite"><p class="empty">Revisando…</p></div>
+      <div id="dg-top"></div>
+      <ul class="crash-list dg-todo" id="dg-todo" hidden></ul>
+      <p class="sec-msg" id="secpos-msg"></p>
+      <details class="dg-more" id="dg-more">
+        <summary>Más detalles</summary>
+        <div class="dg-more-body" id="dg-more-body">
+          <div class="card sec" id="sec" hidden></div>
+          <div class="crashes" id="crashes" hidden>
+            <h2>Programas que se cerraron</h2>
+            <ul class="crash-list" id="crash-list"></ul>
+          </div>
+          <ul class="findings" id="findings" hidden></ul>
+          <div class="card sec" id="secpos" hidden></div>
+        </div>
+      </details>
+    </section>
+  </main>
+  <dialog class="ask" id="ask" aria-labelledby="ask-t">
+    <h2 id="ask-t"></h2>
+    <p id="ask-p"></p>
+    <div class="ask-act"><button class="btn" id="ask-no" value="no">Cancelar</button><button class="btn danger" id="ask-yes" value="yes"></button></div>
+  </dialog>
+</div>
+<div class="tour" id="terms" hidden>
+  <div class="tour-card is-center terms-card" role="dialog" aria-modal="true" aria-labelledby="terms-title" tabindex="-1">
+    <h2 id="terms-title">Antes de empezar</h2>
+    <p>Vigia es gratis, no pide cuenta y no manda tus datos a ningún lado. Cada cambio se puede deshacer y nunca toca la BIOS ni el antivirus.</p>
+    <p class="sub">Es software libre con licencia GPL-3.0: puedes usarla, copiarla y modificarla. Se entrega tal cual, sin garantía.</p>
+    <h3>Lo que no se toca</h3>
+    <p class="sub">Marca lo que Vigia no debe tocar. Estas protecciones se guardan al empezar; Windows Update siempre está protegido.</p>
+    <div id="terms-prot"></div>
+    <label class="chk terms-ok"><input type="checkbox" id="terms-ok"><span>Acepto la licencia de uso</span></label>
+    <div class="tour-act">
+      <button class="linkish" id="terms-lic" type="button">Leer la licencia</button>
+      <span class="tour-count"></span>
+      <button class="btn primary" id="terms-go" type="button" disabled>Empezar</button>
+    </div>
+  </div>
+</div>
+<div class="tour" id="tour" hidden>
+  <div class="tour-hole" id="tour-hole" hidden></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" tabindex="-1">
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="tour-act">
+      <button class="linkish" id="tour-skip">Saltar</button>
+      <span class="tour-count" id="tour-count"></span>
+      <button class="btn" id="tour-prev">Atrás</button>
+      <button class="btn primary" id="tour-next">Siguiente</button>
+    </div>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

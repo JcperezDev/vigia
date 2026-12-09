@@ -1,0 +1,12 @@
+- Apps de Windows: dos pestañas, Programas y Apps. Cada programa tiene su botón Desinstalar: abre su propio desinstalador con tus permisos y, si pide administrador, lo pide Windows. Marcar apps no ejecuta nada. Lo que no se puede quitar (partes de Windows, drivers, runtimes y antitrampas) va al final.
+- Tus juegos: los busca en todos los discos, también en bibliotecas de Steam sin registrar y en carpetas de Epic, Riot, EA, GOG, Ubisoft, Rockstar y Battle.net. Solo lee.
+- Red: pantalla nueva y prueba de DNS por juego (Valorant, LoL, Fortnite, CS2, CoD y EA): cuánto tarda cada DNS en encontrar y conectar con los servidores del juego. Medir no cambia nada; cambiar el DNS sigue siendo con tu botón y con copia previa.
+- Equipo → Velocidad: dos cifras en puntos (un hilo y todo el procesador), comparadas con la vez anterior. Menos de un 5 % de diferencia cuenta como igual: en tres mediciones seguidas en el mismo PC variaron como mucho un 2 %.
+- Modo simple: después de aplicarlo aparece «Comparar la velocidad», que mide otra vez y lo compara con la medición de antes. La mayoría de ajustes no cambian esta cifra.
+- Sugerencias: Re-Size BAR se comprueba con gráficas de cualquier marca, con lo que informa Windows (solo lectura; no toca la BIOS). Probado con NVIDIA; en AMD e Intel Arc no se ha probado en un equipo real.
+- Sugerencias: si mediste el DNS de un juego en Red y otro iba claramente más rápido, lo avisa durante 30 días. No mide por su cuenta.
+- Monitor: «Lo que más consume» ya no se queda en «Midiendo…».
+- Los números salen con el formato de tu idioma (antes podía salir «19,112» en español).
+- Memoria: «Liberar sola» sigue encendida al instalar (umbral 60 %, mira cada 5 min) y solo libera si además quedan menos de 2 GB libres y hay memoria en espera que soltar. Con un juego abierto no hace nada. Se apaga en Memoria, igual que el reloj de Windows a 0,5 ms.
+- Puente 2.0.6 es el mismo archivo que en 0.21.5: Vigia-Setup.exe conserva su huella.
+- Firmada con la clave nueva de Vigia. Si tienes 0.20.x, se actualiza primero a 0.21.0 y desde ahí a esta.

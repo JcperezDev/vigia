@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Instalador completo de Vigia: un solo .exe con la publicación entera dentro (zip, manifiesto, Puente y sus firmas).
+    No baja nada: saca las piezas a una carpeta temporal y abre el Puente de dentro en modo sin internet (offline). Puente comprueba
+    firmas, tamaños y huellas como siempre; este envoltorio solo comprueba que el Puente que abre es el del manifiesto.
+    Lo pide la Microsoft Store (instalador sin descargas). Se compila con tools/completo.sh sobre out/<versión>.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Vigia-Setup-Completo</AssemblyName>
+    <Product>Instalador completo de Vigia</Product>
+    <AssemblyTitle>Instalador completo de Vigia</AssemblyTitle>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Vigia\vigia.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <!-- Payload = carpeta con las 6 piezas publicadas (tools/completo.sh la prepara y comprueba antes). -->
+  <ItemGroup Condition="'$(Payload)' != ''">
+    <EmbeddedResource Include="$(Payload)\*" LogicalName="payload/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

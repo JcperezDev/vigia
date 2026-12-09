@@ -1,0 +1,21 @@
+Vigia 0.21.1 (borrador de notas, sin publicar)
+
+- Temperatura del procesador sin ejecutar Vigia como administrador: el instalador añade el servicio «Sensores de Vigia», que solo lee el sensor y lo deja a la vista de Vigia; no recibe órdenes ni abre conexiones.
+- Monitor y discos sin administrador: el mismo servicio deja ver también la temperatura de la RAM y la salud de los discos (temperatura, vida, horas de uso).
+- Latencia de la RAM: con el perfil EXPO/XMP puesto muestra el CL de ese perfil (p. ej. CL30 a 6000), leído del propio módulo, en vez del CL de fábrica. Si no se puede saber cuál, sale N/D con el motivo.
+- Memoria: nuevo dato «Canales» (uno o dos canales), según la placa.
+- Salud de discos sin administrador: temperatura, vida, horas, encendidos y datos escritos los lee el servicio de sensores, también el SMART de los discos SATA.
+- Reloj del sistema: las opciones de arranque que empeoran la latencia las revisa el servicio de sensores, sin permisos. Si hay alguna puesta, Vigia dice cuál.
+- Ajustes: si ya tenías un ajuste puesto desde la configuración de Windows, sale «Ya lo tenías» en vez de sugerirlo.
+- Herramientas: cada herramienta lleva su logo delante.
+- Modo simple: todos los ajustes salen como preguntas de Sí o No, con lo recomendado ya marcado. Un clic en «Optimizar todo» y listo; antes se hace una copia para poder volver atrás.
+- Juegos: nuevo «Tu PC para jugar» y «Tus juegos» (Steam, Epic y Xbox): gráfica potente y pantalla completa clásica por juego. Solo cambia ajustes de Windows de tu usuario; no toca archivos del juego ni su antitrampas. Los juegos de Riot no salen en la lista.
+- Resolución: el desplegable muestra solo la resolución.
+- Modo juego: ya no se sugiere encenderlo si ya está encendido.
+- «Volver a como estaba» de los ajustes funciona otra vez: en 0.21.0 se negaba a restaurar las copias de Ajustes y del modo simple (decía que no podía hacerlo con seguridad y no cambiaba nada). Las copias que ya tienes de 0.21.0 sirven.
+- Optimizar unidades: muestra el espacio libre de cada disco y lo marca si queda poco.
+- Memoria y Ajustes: textos más cortos y claros.
+- Animación al abrir Vigia: el cubo del logo se arma, muestra tu procesador, gráfica y memoria, y vuela a su sitio. Un clic o una tecla la salta; se apaga en Configuración y no sale si Windows tiene «reducir movimiento».
+- Ya no sale «Modo estándar: ejecuta como administrador para ver temperaturas». Si el servicio de sensores faltara o dejara de responder, Vigia muestra «Reparar» (Puente lo vuelve a poner con un solo permiso de Windows).
+- Juegos: «Detector de tirones». Mide la próxima partida con los eventos de imagen de Windows (Present), sin entrar en el juego, sin leer su memoria y sin tocar el antitrampas. Windows pide permiso una vez al empezar cada medición. Los juegos de Riot quedan fuera.
+- Nuevo apartado «Equipo»: procesador (cachés, instrucciones), placa y BIOS, memoria por ranura y canal, timings de los perfiles EXPO/XMP leídos de la RAM, gráfica con su memoria de vídeo y una prueba de velocidad del procesador (solo al pulsar, no con un juego abierto). Lo que no se puede leer sale N/D.

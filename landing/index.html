@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia</title>
+<meta name="description" content="Vigia optimiza Windows para jugar: libera RAM, apaga lo que arranca con Windows, ajusta el sistema y crea una ISO limpia. Guarda una copia antes de cada cambio. Gratis y sin cuentas.">
+<meta name="theme-color" content="#0c1016">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vigia">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://vigiaos.vercel.app/">
+<meta property="og:title" content="Vigia · Real optimization. Measurable performance.">
+<meta property="og:description" content="Free Windows 10/11 optimizer for gaming. No account, no ads, and every change can be undone.">
+<meta property="og:image" content="https://vigiaos.vercel.app/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vigia: Real optimization. Measurable performance.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vigia · Real optimization. Measurable performance.">
+<meta name="twitter:description" content="Free Windows 10/11 optimizer for gaming. No account, no ads, and every change can be undone.">
+<meta name="twitter:image" content="https://vigiaos.vercel.app/img/og-en.png">
+<link rel="canonical" href="https://vigiaos.vercel.app/">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/><path class="lid" d="M12 3 20 7.5 12 12 4 7.5Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0Z"/><path d="M12 9v9M4 13h4M16 13h4M5 7l3 2M19 7l-3 2M5 19l3-2M19 19l-3-2"/></symbol>
+  <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></symbol>
+</svg>
+
+<a class="skip" href="#main" data-i="skip">Saltar al contenido</a>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Vigia"><svg><use href="#i-logo"/></svg>Vigia</a>
+  <nav data-i-aria="navAria" aria-label="Secciones">
+    <a href="#what" data-i="navWhat">Qué hace</a>
+    <a href="#backups" data-i="navCopies">Copias</a>
+    <a href="#seguro" data-i="navSafe">Seguridad</a>
+    <a href="#support" data-i="navSupport">Apoya</a>
+  </nav>
+  <label class="lang">
+    <span class="sr" data-i="langLabel">Idioma</span>
+    <select id="lang">
+      <option value="es">ES · Español</option>
+      <option value="en">EN · English</option>
+      <option value="pt">PT · Português</option>
+      <option value="fr">FR · Français</option>
+      <option value="de">DE · Deutsch</option>
+    </select>
+  </label>
+  <a class="top-dl" href="#instalar" data-i="navInstall">Instalar</a>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
+    <svg class="board" id="board" aria-hidden="true" viewBox="-20 0 840 500" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="pitch">
+      <h1 id="hero-h" data-i="heroH">Optimización real. Rendimiento que se mide.</h1>
+      <p class="lead" data-i="heroLead">Vigia libera la RAM, apaga lo que arranca con Windows y ajusta el sistema para jugar. Antes de tocar algo guarda cómo estaba, y lo deshaces con un clic.</p>
+      <div class="cta" id="instalar">
+        <div class="cmd">
+          <p class="cmd-k" id="cmd-k" data-i="cmdK">Pega esto en una terminal y pulsa Enter</p>
+          <div class="cmd-box"><code id="install-cmd" aria-labelledby="cmd-k">powershell -c "irm https://vigiaos.vercel.app/install.ps1 | iex"</code><button type="button" class="cp cmd-cp" data-copy="install-cmd" data-ok="cpOk" data-i="pfCp">Copiar</button></div>
+          <p class="cmd-how" data-i="cmdHow">Clic derecho en Inicio y elige «Terminal».</p>
+        </div>
+        <a class="gh dl-alt" href="https://github.com/JcperezDev/vigia/releases/latest/download/Vigia-Setup.exe"><svg><use href="#i-down"/></svg><span><span data-i="dlAlt">O descarga el instalador</span> <small><span data-ver>v0.21.5</span> · <span data-i="dlMeta">Windows 10 y 11 · 64 bits</span></small></span></a>
+        <a class="gh" href="https://github.com/JcperezDev/vigia"><svg><use href="#i-gh"/></svg><span>GitHub</span></a>
+      </div>
+      <ul class="trust">
+        <li data-i="t1">Gratis, no se vende</li>
+        <li data-i="t2">Sin cuenta ni anuncios</li>
+        <li data-i="t3">Tus archivos nunca salen</li>
+        <li class="vt-fresh"><a href="#seguro" data-i="t4">0 de 71 antivirus lo detectan</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="what" id="what" aria-labelledby="hace-h">
+    <div class="what-head">
+      <h2 id="hace-h" data-i="whatH">Lo que toca en tu PC</h2>
+      <p data-i="whatP">Cada parte explica qué cambia en palabras simples. Lo arriesgado viene apagado y marcado.</p>
+    </div>
+    <ul class="mods">
+      <li><h3 data-i="m1h">Modo simple</h3><p data-i="m1p">Contestas unas preguntas (¿juegas?, ¿usas impresora?, ¿Xbox?) y Vigia hace el resto.</p></li>
+      <li><h3 data-i="m2h">Memoria</h3><p data-i="m2p">Libera la RAM sola al llegar al 60 % y pone el reloj de Windows a 0,5 ms mientras está abierta. En una prueba devolvió 11,2 GB.</p><span class="read" data-i="m2r">52 % → 16 %</span></li>
+      <li><h3 data-i="m3h">Inicio de Windows</h3><p data-i="m3p">Apaga de un clic todo lo que arranca con Windows.</p></li>
+      <li><h3 data-i="m4h">Juegos</h3><p data-i="m4p">Ajustes de Windows para jugar y perfil para Fortnite. Solo edita archivos de configuración; nunca toca el antitrampas.</p></li>
+      <li><h3 data-i="m5h">Monitor</h3><p data-i="m5p">Temperatura, carga y reloj con los mismos contadores del Administrador de tareas, y qué programa gasta de más.</p></li>
+      <li><h3 data-i="m6h">ISO de Windows</h3><p data-i="m6p">Crea una ISO limpia a partir de la oficial: cuenta local, sin anuncios, sin TPM ni BitLocker automático. Y la pasa a un USB.</p></li>
+      <li><h3 data-i="m7h">BIOS</h3><p data-i="m7p">Lee tu placa y te dice qué activar, como EXPO o Resizable BAR. Nunca escribe en la BIOS.</p></li>
+      <li><h3 data-i="m8h">Apps y almacenamiento</h3><p data-i="m8p">Quita las apps de Windows que sobran y limpia temporales viejos. Lo que está en uso no se toca.</p></li>
+    </ul>
+  </section>
+
+  <section class="shots" aria-labelledby="shots-h">
+    <h2 id="shots-h" class="sr" data-i="shotsH">Capturas de Vigia</h2>
+    <figure class="win w1">
+      <img src="img/simple-es.webp" data-shot="simple" width="1028" height="467" loading="lazy" decoding="async" alt="Modo simple">
+    </figure>
+    <figure class="win w2">
+      <img src="img/monitor-es.webp" data-shot="monitor" width="1028" height="505" loading="lazy" decoding="async" alt="Monitor">
+    </figure>
+  </section>
+
+  <section class="copies" id="backups" aria-labelledby="copias-h">
+    <h2 id="copias-h" data-i="copiesH">Cada cambio deja su copia</h2>
+    <ol class="track">
+      <li><b data-i="c1h">Guarda cómo estaba</b><span data-i="c1p">Registro, servicios, inicio de Windows o resolución. Si no puede guardar la copia, no cambia nada.</span></li>
+      <li><b data-i="c2h">Cambia solo lo que marcaste</b><span data-i="c2p">Los ajustes de riesgo medio o alto se prueban antes en una máquina virtual con Windows limpio.</span></li>
+      <li><b data-i="c3h">Lo deshaces con un clic</b><span data-i="c3p">Desde Copias o desde el icono junto al reloj. «Volver a como estaba» lo devuelve todo.</span></li>
+    </ol>
+  </section>
+
+  <section class="cost" aria-labelledby="cost-h">
+    <div>
+      <h2 id="cost-h" data-i="costH">Minimizada, casi no existe</h2>
+      <p data-i="costP">Una app para optimizar no debería ser lo que te quita rendimiento. Minimizada deja de leer sensores y de dibujar, y devuelve su memoria a Windows.</p>
+    </div>
+    <table class="bench">
+      <caption class="sr" data-i="benchCap">Consumo de Vigia</caption>
+      <thead><tr><td></td><th scope="col" data-i="benchCpu">CPU (un núcleo)</th><th scope="col">RAM</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-i="benchOpen">Abierta</th><td data-i="bOpenCpu">6,7 %</td><td>440 MB</td></tr>
+        <tr class="rest"><th scope="row" data-i="benchMin">Minimizada</th><td data-i="bMinCpu">0,1 %</td><td>49 MB</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="measured" id="measured" aria-labelledby="meas-h">
+    <div class="meas-head">
+      <h2 id="meas-h" data-i="mH">Medido, no prometido</h2>
+      <p data-i="mP">Vigia mide antes y después en tu propio PC: los FPS de una partida y cuánto tardan los drivers en microsegundos. Aquí solo publicamos mediciones hechas con Vigia en un equipo real, con su versión, fecha y duración.</p>
+    </div>
+    <div class="meas-panel">
+      <div class="meas-bar">
+        <div class="seg" role="tablist" data-i-aria="mTabs" aria-label="Qué comparar">
+          <button role="tab" data-tab="fps" aria-selected="true">FPS</button>
+          <button role="tab" data-tab="lat" aria-selected="false" data-i="mLat">Latencia</button>
+        </div>
+        <ul class="meas-legend" id="meas-legend"></ul>
+      </div>
+      <div class="meas-explain" id="meas-explain"></div>
+      <div class="meas-chart" id="meas-chart" aria-live="polite"></div>
+      <p class="meas-src" id="meas-src"></p>
+    </div>
+  </section>
+
+  <section class="safe" id="seguro" aria-labelledby="safe-h">
+    <div class="safe-head">
+      <h2 id="safe-h" data-i="sfH">Windows puede mostrar un aviso azul</h2>
+      <p data-i="sfP">Windows lo muestra con los programas que todavía no conoce. Vigia aún no tiene un certificado de editor de pago, así que el aviso sale. No dice que haya un virus: dice que Windows no conoce a quien lo publica. Aquí abajo puedes comprobar que el archivo es el que publicamos y que está limpio.</p>
+      <p><span data-i="sfCmd">Este aviso es de la descarga directa. Con el comando de arriba no suele salir, porque Windows solo lo muestra con archivos que bajó un navegador. El comando baja ese mismo instalador de GitHub, comprueba su huella y lo abre. No hace falta abrir la terminal como administrador: el instalador pide el permiso él mismo, y si dices que no, no cambia nada.</span> <a class="see-script" href="install.ps1" data-i="cmdSee">Ver el script</a></p>
+    </div>
+    <details class="ss-wrap" id="ss-pasos">
+      <summary class="ss-sum"><span data-i="ssLbl">Ver cómo se abre, paso a paso</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ol class="ss-steps">
+      <li>
+        <div class="ss" aria-hidden="true">
+          <b class="ss-t" data-i="ssT">Windows protegió su PC</b>
+          <p class="ss-p" data-i="ssP">Microsoft Defender SmartScreen impidió el inicio de una aplicación no reconocida. Si ejecuta esta aplicación, podría poner en riesgo su PC.</p>
+          <span class="ss-more hl" data-i="ssMore">Más información</span>
+          <span class="ss-btns"><span class="ss-b" data-i="ssNo">No ejecutar</span></span>
+        </div>
+        <p class="ss-cap"><i>1</i><span data-i="sf1">Pulsa <b>«Más información»</b>, el enlace que sale debajo del texto.</span></p>
+      </li>
+      <li>
+        <div class="ss" aria-hidden="true">
+          <b class="ss-t" data-i="ssT">Windows protegió su PC</b>
+          <p class="ss-kv"><span data-i="ssApp">Aplicación:</span> <span>Vigia-Setup.exe</span><br><span data-i="ssPub">Editor:</span> <span data-i="ssUnk">Editor desconocido</span></p>
+          <span class="ss-btns"><span class="ss-b hl" data-i="ssRun">Ejecutar de todas formas</span><span class="ss-b" data-i="ssNo">No ejecutar</span></span>
+        </div>
+        <p class="ss-cap"><i>2</i><span data-i="sf2">Comprueba que dice <b>Vigia-Setup.exe</b> y pulsa <b>«Ejecutar de todas formas»</b>.</span></p>
+      </li>
+    </ol>
+    </details>
+    <div class="proof">
+      <h3 class="proof-h" data-i="pfH">Cómo saber que está limpio</h3>
+      <div class="pf">
+        <span class="pf-k" data-i="pfVtK">Análisis de VirusTotal</span>
+        <div class="vt-fresh">
+          <b class="pf-big">0</b>
+          <p data-i="pfVtP">de 71 antivirus lo marcan como peligroso. Lo revisaron, entre otros, Microsoft Defender, Kaspersky, ESET y Bitdefender.</p>
+        </div>
+        <p class="vt-new" data-i="pfVtNew">El instalador de esta versión es nuevo: mira su análisis en VirusTotal.</p>
+        <a class="pf-a" id="vt-link" href="https://www.virustotal.com/gui/file/8df877c8039580ed8f2f91d456bf4e0ffe0d8e884988d874e3522e0f855e8f8e" data-i="pfVtA">Ver el informe completo</a>
+        <p class="pf-note vt-fresh" data-i="pfVtB">El instalador ya no usa PowerShell ni ventanas de comandos ocultas: crea los accesos del Escritorio y del menú Inicio con la función de Windows para eso.</p>
+        <small class="pf-d vt-fresh" data-i="pfVtD">Analizado el 1 de noviembre de 2026</small>
+      </div>
+      <div class="pf">
+        <span class="pf-k" data-i="pfHK">Huella del instalador (SHA-256)</span>
+        <div class="pf-copy"><code id="setup-hash"><span>8df877c8039580ed8f2f91d456bf4e0f</span><span>fe0d8e884988d874e3522e0f855e8f8e</span></code><button type="button" class="cp" data-copy="setup-hash" data-i="pfCp">Copiar</button></div>
+        <p data-i="pfHP">Es la misma que GitHub muestra junto al archivo. Para ver la de tu descarga, abre PowerShell y pega:</p>
+        <div class="pf-copy"><code id="hash-cmd"><span>(Get-FileHash</span> <span>"$HOME\Downloads\Vigia-Setup.exe").Hash</span></code><button type="button" class="cp" data-copy="hash-cmd" data-i="pfCp">Copiar</button></div>
+        <small class="pf-d" data-i="pfHE">Si las dos coinciden, tienes exactamente el archivo que publicamos.</small>
+      </div>
+      <div class="pf">
+        <span class="pf-k" data-i="pfSK">Y por dentro</span>
+        <ul class="facts">
+          <li data-i="pfS1">Antes de instalar, comprueba que el paquete lleva la firma digital de Vigia (es otra cosa que el certificado de Windows). Si alguien lo cambió, no lo instala.</li>
+          <li data-i="pfS2">Cada versión se publica en GitHub con sus notas y la lista de huellas (SHA256SUMS.txt).</li>
+          <li data-i="pfS3">No apaga Defender ni SmartScreen, y no te pide que lo hagas.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="support" id="support" aria-label="Apoya" data-i-aria="navSupport">
+    <ul class="acts">
+      <li><a href="https://www.paypal.com/donate/?hosted_button_id=6N3GP8FABMQ9U"><svg><use href="#i-heart"/></svg><b data-i="a5h">Donar con PayPal</b><span data-i="a5p">Con tarjeta o cuenta de PayPal.</span></a></li>
+      <li><button type="button" id="share"><svg><use href="#i-share"/></svg><b data-i="a2h">Compartir</b><span data-i="a2p" id="share-msg">Pásale el enlace a un amigo.</span></button></li>
+      <li><a href="https://github.com/JcperezDev/vigia/issues/new?labels=bug"><svg><use href="#i-bug"/></svg><b data-i="a3h">Cuéntanos qué falla</b><span data-i="a3p">Abre un reporte en GitHub.</span></a></li>
+      <li><a href="https://github.com/JcperezDev/vigia/issues/new?labels=idea"><svg><use href="#i-idea"/></svg><b data-i="a4h">Cuéntanos qué podría mejorar</b><span data-i="a4p">Las ideas también van en GitHub.</span></a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="ft-brand">
+    <span class="brand"><svg><use href="#i-logo"/></svg>Vigia</span>
+    <p data-i="fTag">Optimiza tu PC de verdad. Nada a tus espaldas.</p>
+    <p class="ft-lic"><a href="https://github.com/JcperezDev/vigia/blob/main/LICENSE" data-i="fLic">Licencia GPL-3.0</a><span data-i="fOpen">, con el código a la vista</span>
+      <svg class="do" viewBox="0 0 30 20" role="img" aria-label="República Dominicana"><title>República Dominicana</title><rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002d62"/><rect x="17" width="13" height="8" fill="#ce1126"/><rect y="12" width="13" height="8" fill="#ce1126"/><rect x="17" y="12" width="13" height="8" fill="#002d62"/></svg>
+    </p>
+  </div>
+  <nav class="ft-col">
+    <h3 data-i="fcProd">Programa</h3>
+    <a href="#instalar" data-i="fInst">Instalar</a>
+    <a href="https://github.com/JcperezDev/vigia/releases/latest" data-i="fLast">Última versión</a>
+    <a href="https://github.com/JcperezDev/vigia/releases" data-i="fRel">Todas las versiones</a>
+    <a href="#what" data-i="fWhat">Qué cambia en tu PC</a>
+  </nav>
+  <nav class="ft-col">
+    <h3 data-i="fcLearn">Saber más</h3>
+    <a href="#seguro" data-i="fSafe">¿Es seguro?</a>
+    <a href="#backups" data-i="fBack">Copias de seguridad</a>
+    <a href="privacidad.html" data-i="fPriv">Privacidad</a>
+    <a href="legal.html" data-i="fLegal">Aviso legal</a>
+  </nav>
+  <nav class="ft-col">
+    <h3 data-i="fcComm">Gente</h3>
+    <a href="https://github.com/JcperezDev/vigia">GitHub</a>
+    <a href="https://github.com/JcperezDev/vigia/issues/new?labels=bug" data-i="fBug">Contar un fallo</a>
+    <a href="https://github.com/JcperezDev/vigia/issues/new?labels=idea" data-i="fIdea">Pedir algo</a>
+    <a href="https://www.paypal.com/donate/?hosted_button_id=6N3GP8FABMQ9U" data-i="fDon">Apoyar el proyecto</a>
+  </nav>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>

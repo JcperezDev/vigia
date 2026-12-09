@@ -1,0 +1,5 @@
+{
+  "_": "Solo mediciones reales hechas con Vigia en un PC real. Cada una con version, at (fecha ISO), pc, seconds; la referencia lleva ref: true. fps: avg, low1, low01 (+ game, label). latency: avgUs, maxUs (+ label).",
+  "fps": [],
+  "latency": []
+}

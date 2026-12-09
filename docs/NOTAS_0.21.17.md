@@ -1,0 +1,9 @@
+- **Nuevo, aviso de versión nueva.** Al iniciar Windows, si hay una versión nueva de Vigia te sale un aviso de Windows. Tócalo y se abre Novedades con el botón «Actualizar»; no se baja nada solo. Si estás en un juego a pantalla completa, espera a que termines.
+- **Arreglo, antivirus en el instalador.** Instalador: si el antivirus quita o bloquea un archivo al instalar, ahora dice cuál y qué hacer, en vez de un error de Windows en inglés, y no deja la instalación a medias. También espera más al primer arranque de Vigia, que el antivirus puede frenar.
+- **Arreglo, restos de una desinstalación.** Instalador: ya no se para con un error si quedaron restos de una desinstalación anterior; instala encima.
+- **Mejora, «Copiar detalles» en el instalador.** Instalador: si algo falla, el botón «Copiar detalles» copia lo que pasó para que lo mandes a soporte. Tu nombre de usuario sale tapado.
+- **Mejora, el instalador cambia de nombre.** El instalador ya no se llama «Puente»: ahora es «Instalador de Vigia» (Vigia-Setup.exe), también en Inicio y en Aplicaciones instaladas. Las instalaciones anteriores cambian solas al actualizar.
+- **Nuevo, «Copiar reporte».** Configuración: «Copiar reporte» copia un resumen para soporte (versión, equipo, sensores y avisos), con tu usuario y tu PC tapados. No se envía nada.
+- **Mejora, sensores con un juego abierto.** Monitor: con un juego abierto, el servicio de sensores lee solo el procesador y deja la RAM y los discos para después, para trabajar menos en segundo plano.
+- **Mejora, BIOS.** BIOS: en las placas del catálogo, Memory Context Restore (solo con EXPO activo) y Power Down Enable se pueden cambiar, con aviso y sin recomendarlos.
+- **Arreglo, Sugerencias.** Sugerencias: tras medir los drivers, «Revisando otra vez…» se quita al llegar la revisión y el botón dice «Midiendo…».
