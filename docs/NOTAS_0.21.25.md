@@ -1,0 +1,3 @@
+- **Mejora, «Antes de empezar».** Antes de empezar: la licencia se resume en una frase. Ahora dice: «Es software libre con licencia GPL-3.0. Se entrega tal cual, sin garantía.»
+- **Comprobado.** Traducciones completas en los 5 idiomas (i18n-check 0 errores); ui-terms-test 44 OK, 0 FAIL; autoprueba y pruebas de la candidata en release.sh. La ventana con el texto nuevo no se ha visto en la app instalada.
+- **Instalador 2.0.17, sin cambios.** Vigia-Setup.exe es el mismo archivo que en la 0.21.24.
