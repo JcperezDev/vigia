@@ -350,7 +350,7 @@ public static class AdminOps
             case "drvRestorePoint":
                 var drid = S(msg, "id", IdRx);
                 var drr = await Task.Run(() => Drivers.CreateRestorePoint(drid));
-                emit("drvRp", new { id = drid, ok = drr.Ok, message = drr.Message, off = drr.Off });
+                emit("drvRp", new { id = drid, ok = drr.Ok, message = drr.Message, off = drr.Off, enabled = drr.Enabled });
                 break;
             case "restorePoint":
                 emit("toolDone", await Task.Run(() => Toolbox.Open("restorepoint")));

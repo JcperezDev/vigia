@@ -11,7 +11,7 @@
     <!-- lo que enseña Windows (Administrador de tareas, Propiedades); el archivo sigue siendo Vigia.exe -->
     <Product>Vigia</Product>
     <AssemblyTitle>Vigia</AssemblyTitle>
-    <Version>0.21.26</Version>
+    <Version>0.21.27</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>vigia.ico</ApplicationIcon>

@@ -83,15 +83,30 @@ public static partial class Suggestions
         catch { coverage.Add(new(id, "error")); }
     }
 
-    internal static IEnumerable<Suggestion> CameraFor(bool laptop, IReadOnlyList<(string Name, int Code)> cameras, bool denied, IReadOnlyList<string> readFacts)
+    /// <summary>
+    /// La tecla de la cámara según la marca del portátil (manuales y FAQ oficiales de MSI, ASUS y Lenovo). En esas marcas
+    /// la tecla desconecta la cámara del todo, así que Windows deja de verla y ningún botón de Windows la vuelve a encender.
+    /// </summary>
+    internal static string CameraKey(string? maker)
+    {
+        var m = (maker ?? "").ToLowerInvariant();
+        if (m.Contains("micro-star") || m.StartsWith("msi")) return "En los MSI suele ser Fn + F6 (en algunos, F4 o F6 sola). También se puede encender desde MSI Center.";
+        if (m.StartsWith("asus")) return "En los ASUS suele ser F10 o Fn + F10. Al pulsarla sale «Cámara encendida» en la pantalla.";
+        if (m.StartsWith("lenovo")) return "En los Lenovo suele ser F8 o Fn + F8. Algunos tienen además un interruptor en el lateral o se enciende en Lenovo Vantage.";
+        return "Suele ser una de las teclas F, a veces junto con Fn. Algunos portátiles tienen un interruptor en el lateral.";
+    }
+
+    internal static IEnumerable<Suggestion> CameraFor(bool laptop, IReadOnlyList<(string Name, int Code)> cameras, bool denied, IReadOnlyList<string> readFacts, string? maker = null)
     {
         if (!laptop) yield break;
         if (cameras.Count == 0)
         {
-            yield return new("camera-missing", "warn", "Windows no ve ninguna cámara",
-                ["Antes de pensar en avería, revisa primero estas opciones."],
-                ["Revisa si una tecla o interruptor deshabilita la cámara. Una tapa física puede solo tapar la imagen.", "Revisa en la BIOS si la cámara está deshabilitada. Vigia no toca la BIOS, solo te lo dice.", "Después de descartar configuración y drivers, podría ser el flex o el módulo; requiere revisión técnica."], null,
-                [.. readFacts, "Cámaras presentes: 0"], Acts: ["tool:devmgmt"]);
+            // Sugerencia, no «para arreglar»: muchos la apagan a propósito y Vigia no puede encenderla.
+            yield return new("camera-missing", "info", "Windows no ve ninguna cámara",
+                ["Lo más común es que esté apagada con la tecla de la cámara: así Windows deja de verla del todo. Si no la usas, no pasa nada."],
+                ["Pulsa la tecla con el dibujo de una cámara.", CameraKey(maker), "Después pulsa «Buscar la cámara otra vez».",
+                 "Si sigue sin verla, revisa en la BIOS si la cámara está deshabilitada. Vigia no toca la BIOS, solo te lo dice.", "Después de descartar todo eso, podría ser el flex o el módulo; requiere revisión técnica."], null,
+                [.. readFacts, "Cámaras presentes: 0"], Acts: ["recheck:camera", "tool:devmgmt"]);
             yield break;
         }
         for (var i = 0; i < cameras.Count; i++)
@@ -117,6 +132,11 @@ public static partial class Suggestions
         {
             var facts = new List<string>();
             var laptop = HasBattery();
+            string? maker = null;
+            using (var q = new ManagementObjectSearcher("SELECT Manufacturer FROM Win32_ComputerSystem"))
+            using (var rows = q.Get())
+                foreach (ManagementObject row in rows) using (row) maker = row["Manufacturer"]?.ToString()?.Trim();
+            facts.Add($"Fabricante: {maker ?? "—"}");
             using (var q = new ManagementObjectSearcher("SELECT ChassisTypes FROM Win32_SystemEnclosure"))
             using (var rows = q.Get())
                 foreach (ManagementObject row in rows)
@@ -139,7 +159,7 @@ public static partial class Suggestions
             var local = user?.GetValue("Value") as string;
             facts.Add($"Permiso global de cámara: {global ?? "—"}");
             facts.Add($"Permiso de cámara del usuario: {local ?? "—"}");
-            return CameraFor(laptop, cameras, string.Equals(global, "Deny", StringComparison.OrdinalIgnoreCase) || string.Equals(local, "Deny", StringComparison.OrdinalIgnoreCase), facts).ToList();
+            return CameraFor(laptop, cameras, string.Equals(global, "Deny", StringComparison.OrdinalIgnoreCase) || string.Equals(local, "Deny", StringComparison.OrdinalIgnoreCase), facts, maker).ToList();
         }
         catch { return [new("camera-unknown", "info", "No pude revisar la cámara", ["Faltan datos de Windows para completar esta revisión."], [], null, [], Unknown: true)]; }
     }
@@ -967,7 +987,9 @@ public static partial class Suggestions
         var cameraCases = new[] {
             CameraFor(true, [("Prueba", 0)], true, []).Single().Id == "camera-privacy",
             CameraFor(true, [], false, []).Single().Id == "camera-missing",
-            !CameraFor(false, [], false, []).Any()
+            !CameraFor(false, [], false, []).Any(),
+            CameraFor(true, [], false, [], "Micro-Star International Co., Ltd.").Single() is { Level: "info", Fix: null } mc && mc.Do.Any(d => d.Contains("Fn + F6")) && mc.Acts![0] == "recheck:camera",
+            CameraKey("ASUSTeK COMPUTER INC.").Contains("F10") && CameraKey("LENOVO").Contains("F8") && !CameraKey("Dell Inc.").Contains("F6") && !CameraKey(null).Contains("MSI")
         };
         foreach (var pass in cameraCases) { ok &= pass; lines.Add($"{(pass ? "OK  " : "FAIL")} cámara: privacidad, ausente o escritorio"); }
         void Check(string name, NetFacts f, string? expectId)

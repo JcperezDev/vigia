@@ -179,13 +179,16 @@ const sent = () => ev('window.__sent.splice(0)');
     await emit('drvProgress', { id: 'nvidia-gpu', stage: 'ready', done: 0, total: 0, ok: true, message: 'Descargado y firmado por NVIDIA Corporation.' }); await sleep(100);
     s = await sent();
     check(s.length === 1 && s[0].cmd === 'drvRestorePoint' && s[0].id === 'nvidia-gpu', 'con la firma comprobada pide el punto de restauración (y nada más)', JSON.stringify(s));
-    await emit('drvRp', { id: 'nvidia-gpu', ok: false, off: true, message: 'x' }); await sleep(100);
+    await emit('drvRp', { id: 'nvidia-gpu', ok: false, off: true, message: 'La protección del sistema está apagada en C: por una directiva de este equipo (trabajo o escuela). Vigia no la cambia.' }); await sleep(100);
     s = await sent();
-    check(s.length === 0 && /protección del sistema está apagada/.test(await txt('#dv-prog-nvidia-gpu')) && await ev(`!!document.querySelector('#dv-prog-nvidia-gpu .dv-msg.bad')`), 'sin punto de restauración no se abre el instalador y lo explica', JSON.stringify(s));
+    check(s.length === 0 && /directiva de este equipo.*Sin punto de restauración no se instala\./.test(await txt('#dv-prog-nvidia-gpu')) && !/Configurar/.test(await txt('#dv-prog-nvidia-gpu'))
+      && await ev(`!!document.querySelector('#dv-prog-nvidia-gpu .dv-msg.bad')`), 'protección que Vigia no pudo activar: no se abre el instalador, dice el motivo y no manda al usuario a Configurar', JSON.stringify(s));
     check(!(await buttons('#dv-amd-chipset')).some((b) => b.endsWith('(off)')), 'al terminar se puede volver a instalar');
     await emit('drvRp', { id: 'nvidia-gpu', ok: false, off: false, message: 'Windows no dejó crear el punto.' }); await sleep(100);
     check((await sent()).length === 0 && /Windows no dejó crear el punto\.Sin punto de restauración no se instala\./.test(await txt('#dv-prog-nvidia-gpu')), 'fallo del punto: motivo + «no se instala»', await txt('#dv-prog-nvidia-gpu'));
-    await emit('drvRp', { id: 'nvidia-gpu', ok: true, off: false, message: '' }); await sleep(100);
+    await emit('drvRp', { id: 'nvidia-gpu', ok: true, off: false, enabled: true, message: '' }); await sleep(100);
+    check(/Protección del sistema activada en C:\.Punto de restauración creado\./.test(await txt('#dv-prog-nvidia-gpu')) && !(await ev(`!!document.querySelector('#dv-prog-nvidia-gpu .bad')`)),
+      'si Vigia activó la protección sola, lo dice y sigue', await txt('#dv-prog-nvidia-gpu'));
     s = await sent();
     check(s.length === 1 && s[0].cmd === 'drvLaunch' && s[0].id === 'nvidia-gpu' && s[0].mode === 'app' && Object.keys(s[0]).join() === 'cmd,id,mode',
       'con punto de restauración se instala: el id y lo que eligió el usuario, nada más', JSON.stringify(s));

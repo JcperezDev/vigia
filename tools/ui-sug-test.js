@@ -206,17 +206,29 @@ const sent = () => ev('window.__sent.splice(0)');
     const camera = [
       { id: 'camera-disabled-0', level: 'warn', title: 'La cámara está deshabilitada en Windows', why: [], do: ['Abre el Administrador de dispositivos y habilítala si quieres usarla. Vigia no la habilita por ti.'], facts: ['Código del dispositivo: 22'], acts: ['tool:devmgmt'] },
       { id: 'camera-privacy', level: 'warn', title: 'Windows tiene bloqueado el acceso a la cámara', why: [], do: ['Revisa el permiso.'], facts: ['Permiso global de cámara: Deny'], acts: ['page:camera-privacy'] },
-      { id: 'camera-missing', level: 'warn', title: 'Windows no ve ninguna cámara', why: ['Antes de pensar en avería, revisa primero estas opciones.'], do: ['Revisa si una tecla o interruptor deshabilita la cámara. Una tapa física puede solo tapar la imagen.', 'Revisa en la BIOS si la cámara está deshabilitada. Vigia no toca la BIOS, solo te lo dice.', 'Después de descartar configuración y drivers, podría ser el flex o el módulo; requiere revisión técnica.'], facts: ['Tipos de chasis: 10', 'Cámaras presentes: 0'], acts: ['tool:devmgmt'] },
+      { id: 'camera-missing', level: 'info', title: 'Windows no ve ninguna cámara', why: ['Lo más común es que esté apagada con la tecla de la cámara: así Windows deja de verla del todo. Si no la usas, no pasa nada.'], do: ['Pulsa la tecla con el dibujo de una cámara.', 'En los MSI suele ser Fn + F6 (en algunos, F4 o F6 sola). También se puede encender desde MSI Center.', 'Después pulsa «Buscar la cámara otra vez».', 'Si sigue sin verla, revisa en la BIOS si la cámara está deshabilitada. Vigia no toca la BIOS, solo te lo dice.', 'Después de descartar todo eso, podría ser el flex o el módulo; requiere revisión técnica.'], facts: ['Tipos de chasis: 10', 'Fabricante: Micro-Star International Co., Ltd.', 'Cámaras presentes: 0'], acts: ['recheck:camera', 'tool:devmgmt'] },
       { id: 'ok-camera', level: 'ok', title: 'La cámara aparece sin errores', why: ['Windows la ve sin error.'], do: [], facts: ['Cámara presente sin error'] },
     ];
     await emit('suggest', { items: camera, coverage: [{ id: 'camera', state: 'ok' }], ts: 'x' }); await sleep(150);
-    check(await ev(`document.querySelectorAll('#sugs .chk-fix li.finding').length`) === 3 && await ev(`!!document.querySelector('#sugs .chk-okitem[data-id="ok-camera"]')`), 'cámara: avisos y todo bien en su grupo');
+    check(await ev(`document.querySelectorAll('#sugs .chk-fix li.finding').length`) === 2 && await ev(`!!document.querySelector('#sugs .chk-info li[data-id="camera-missing"]')`)
+      && await ev(`!!document.querySelector('#sugs .chk-okitem[data-id="ok-camera"]')`), 'cámara: sin cámara va en Sugerencias, no en Para arreglar');
     await sent();
     await ev(`document.querySelector('#sugs li[data-id="camera-disabled-0"] button').click()`);
     m = await sent(); check(m.length === 1 && m[0].cmd === 'toolOpen' && m[0].id === 'devmgmt', 'cámara deshabilitada: solo abrir dispositivos');
     await ev(`document.querySelector('#sugs li[data-id="camera-privacy"] button').click()`);
     m = await sent(); check(m.length === 1 && m[0].cmd === 'sugOpen' && m[0].key === 'camera-privacy', 'cámara: privacidad manda solo clave fija');
     check(!(await txt('#sugs')).includes('Arreglar') && (await txt('#sugs li[data-id="camera-missing"]')).includes('requiere revisión técnica') && !(await txt('#sugs li[data-id="camera-missing"]')).includes('lo más probable'), 'cámara: sin arreglo automático ni avería afirmada');
+    check((await txt('#sugs li[data-id="camera-missing"]')).includes('Fn + F6'), 'cámara: dice la tecla de la marca');
+    await sent();
+    await ev(`document.querySelector('#sugs li[data-id="camera-missing"] button').click()`);
+    m = await sent(); check(m.length === 1 && m[0].cmd === 'suggest', 'cámara: «Buscar la cámara otra vez» solo vuelve a revisar', JSON.stringify(m));
+    await emit('suggest', { items: camera, coverage: [{ id: 'camera', state: 'ok' }], ts: 'x' }); await sleep(150);
+    check(await txt('#sug-msg') === 'Windows sigue sin ver la cámara.', 'cámara: si sigue sin verla, lo dice', await txt('#sug-msg'));
+    await ev(`document.querySelector('#sugs li[data-id="camera-missing"] button').click()`); await sent();
+    await emit('suggest', { items: camera.filter((c) => c.id !== 'camera-missing'), coverage: [{ id: 'camera', state: 'ok' }], ts: 'x' }); await sleep(150);
+    check(await txt('#sug-msg') === 'Windows ya ve la cámara.' && await ev(`document.querySelector('#sug-msg').className`) === 'result ok', 'cámara: si ya la ve, lo dice');
+    await emit('suggest', { items: camera, coverage: [{ id: 'camera', state: 'ok' }], ts: 'x' }); await sleep(150);
+    check(await txt('#sug-msg') === '', 'cámara: el aviso no se queda en la siguiente revisión', await txt('#sug-msg'));
     await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }).then((r) => fs.writeFileSync(path.join(outDir, 'camera.png'), Buffer.from(r.data, 'base64')));
     await emit('suggest', { items: [], coverage: [{ id: 'camera', state: 'unknown' }], ts: 'x' }); await sleep(100);
     check(await txt('#chk-score') === '—' && (await txt('#chk-head')).includes('Revisión parcial'), 'cámara sin datos: revisión parcial');

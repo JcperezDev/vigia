@@ -1841,7 +1841,43 @@ public static class Tweaks
 /// <summary>Puntos de restauración del sistema (WMI root\default:SystemRestore).</summary>
 public static class RestorePoint
 {
-    public record Result(bool Ok, string Message, bool Off = false);
+    public record Result(bool Ok, string Message, bool Off = false, bool Enabled = false);
+
+    // Autoprueba: sustituyen a Windows (crear el punto, activar la protección, directivas) sin tocar el PC.
+    internal static Func<string, Result>? CreateForTest;
+    internal static Func<Result>? EnableForTest;
+    internal static bool? PolicyForTest;
+
+    /// <summary>True si una directiva del equipo (trabajo o escuela) apaga Restaurar sistema o su configuración: Vigia no la cambia.</summary>
+    public static bool PolicyBlocks()
+    {
+        if (PolicyForTest is bool b) return b;
+        try
+        {
+            using var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore");
+            return (k?.GetValue("DisableSR") is int a && a == 1) || (k?.GetValue("DisableConfig") is int c && c == 1);
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// Crea el punto y, si la protección del sistema está apagada en C:, la activa (lo mismo que «Configurar» → «Activar
+    /// la protección del sistema») y lo vuelve a intentar. Windows reserva para los puntos hasta un 5 % del disco (10 GB
+    /// como mucho) y borra los viejos solo. Con una directiva del equipo que la apague, no se toca.
+    /// </summary>
+    public static Result CreateEnsuring(string description)
+    {
+        var create = CreateForTest ?? Create;
+        var r = create(description);
+        if (r.Ok || !r.Off) return r;
+        if (PolicyBlocks())
+            return new(false, "La protección del sistema está apagada en C: por una directiva de este equipo (trabajo o escuela). Vigia no la cambia.", Off: true);
+        var en = EnableForTest?.Invoke() ?? EnableC();
+        UiMessage.Note("sr-enable-c:" + (en.Ok ? "ok" : "fail") + " " + en.Message);   // ui.log, no sale en pantalla
+        if (!en.Ok) return new(false, en.Message, Off: true);
+        var r2 = create(description);
+        return r2.Ok ? new(true, "Protección del sistema activada en C: y punto de restauración creado.", Enabled: true) : r2 with { Enabled = true };
+    }
 
     /// <summary>Activa la protección del sistema en C: (lo mismo que «Configurar» en Propiedades del sistema).</summary>
     public static Result EnableC()

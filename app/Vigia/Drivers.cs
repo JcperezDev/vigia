@@ -546,7 +546,7 @@ public static class Drivers
     // ------------------------------------------------------------------ punto de restauración y abrir el instalador
     /// <summary>Lo crea el proceso con permisos (Vigia como administrador o el ayudante). Solo para un id con instalador listo.</summary>
     public static RestorePoint.Result CreateRestorePoint(string id) =>
-        Ids.Contains(id) ? RestorePoint.Create($"Vigia: antes del driver ({id})") : new(false, "Driver desconocido.");
+        Ids.Contains(id) ? RestorePoint.CreateEnsuring($"Vigia: antes del driver ({id})") : new(false, "Driver desconocido.");
 
     /// <summary>La ventana se entera de que hay punto (lo hizo ella o el ayudante) y solo entonces deja abrir el instalador.</summary>
     public static void MarkRestorePoint(string id) { if (Ids.Contains(id)) RestorePoints[id] = DateTime.UtcNow; }
@@ -871,6 +871,29 @@ public static class Drivers
             "el punto de restauración vale 30 minutos y solo para ese driver");
         MarkRestorePoint("cualquier-cosa");
         Check(!RestorePoints.ContainsKey("cualquier-cosa") && CreateRestorePoint("x") is { Ok: false }, "ids desconocidos: ni punto ni instalador");
+        // protección del sistema apagada: Vigia la activa sola y vuelve a crear el punto (Windows simulado, no se toca el PC)
+        var rpCalls = new List<string>(); var rpOn = false;
+        RestorePoint.CreateForTest = d => { rpCalls.Add("crear"); return rpOn ? new(true, "Punto de restauración creado.") : new(false, "La protección del sistema está apagada en C:.", Off: true); };
+        RestorePoint.EnableForTest = () => { rpCalls.Add("activar"); rpOn = true; return new(true, "Protección del sistema activada en C:."); };
+        RestorePoint.PolicyForTest = false;
+        try
+        {
+            Check(CreateRestorePoint("nvidia-gpu") is { Ok: true, Enabled: true } && string.Join(",", rpCalls) == "crear,activar,crear",
+                "protección apagada: la activa sola y crea el punto");
+            rpCalls.Clear();
+            Check(CreateRestorePoint("nvidia-gpu") is { Ok: true, Enabled: false } && string.Join(",", rpCalls) == "crear", "protección encendida: solo crea el punto");
+            rpCalls.Clear(); rpOn = false;
+            RestorePoint.EnableForTest = () => { rpCalls.Add("activar"); return new(false, "Windows no activó la protección del sistema (código 5)."); };
+            Check(CreateRestorePoint("nvidia-gpu") is { Ok: false, Off: true, Message: var rpm } && rpm.Contains("código 5") && string.Join(",", rpCalls) == "crear,activar",
+                "si Windows no la activa: no se instala y se dice por qué");
+            rpCalls.Clear(); RestorePoint.PolicyForTest = true;
+            Check(CreateRestorePoint("nvidia-gpu") is { Ok: false, Off: true, Message: var rpp } && rpp.Contains("directiva") && string.Join(",", rpCalls) == "crear",
+                "directiva del equipo: no se activa");
+            rpCalls.Clear(); RestorePoint.PolicyForTest = false;
+            RestorePoint.CreateForTest = d => { rpCalls.Add("crear"); return new(false, "Windows no creó el punto de restauración (código 7)."); };
+            Check(CreateRestorePoint("nvidia-gpu") is { Ok: false, Off: false } && string.Join(",", rpCalls) == "crear", "otro fallo (no es la protección apagada): no se activa nada");
+        }
+        finally { RestorePoint.CreateForTest = null; RestorePoint.EnableForTest = null; RestorePoint.PolicyForTest = null; }
         Offers.Clear(); _ready = null; RestorePoints.Clear();
         return string.Join(Environment.NewLine, log);
     }

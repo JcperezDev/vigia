@@ -762,13 +762,15 @@
     'page:wu-drivers': 'Buscar drivers en Windows Update', 'page:joy': 'Probar el mando en Windows',
     'page:gpu-nvidia': 'Descargar el driver de NVIDIA', 'page:gpu-amd': 'Descargar el driver de AMD', 'page:gpu-intel': 'Descargar el driver de Intel',
     board: 'Drivers de tu placa', 'lat:30': 'Medir qué driver es', 'lat:30:otra': 'Medir otra vez', reboot: 'Reiniciar ahora',
+    'recheck:camera': 'Buscar la cámara otra vez',
   };
-  let sugLat = false, sugReboot = false, sugLatBtn = null, sugLatRecheck = false;
+  let sugLat = false, sugReboot = false, sugLatBtn = null, sugLatRecheck = false, sugCam = false, sugCamMsg = false;
   function sugAct(a, b) {
     const [k, v] = a.split(':');
     if (k === 'view') document.querySelector(`.nav[data-view="${v}"]`).click();
     else if (k === 'tool') send({ cmd: 'toolOpen', id: v });
     else if (k === 'page' || a === 'board') send({ cmd: 'sugOpen', key: v || a });
+    else if (a === 'recheck:camera') { sugCam = true; busyBtn(b, true, 'Buscando…'); send({ cmd: 'suggest' }); }   // tras pulsar la tecla de la cámara: vuelve a mirar
     else if (k === 'lat') { sugLat = true; sugLatBtn = b; busyBtn(b, true, 'Pidiendo permiso a Windows…'); send({ cmd: 'latencyRun', seconds: +v }); }
   }
   function sugLatState(st) {
@@ -857,6 +859,11 @@
     sugDone = true; chkLast = r;
     // tras medir los drivers, el resultado ya está en la lista: «Revisando otra vez…» no se queda colgado
     if (sugLatRecheck) { sugLatRecheck = false; sugLatBtn = null; $('sug-msg').textContent = ''; $('sug-msg').className = 'result'; }
+    if (sugCamMsg && !sugCam) { sugCamMsg = false; $('sug-msg').textContent = ''; $('sug-msg').className = 'result'; }   // el aviso es solo de esa búsqueda
+    if (sugCam) {
+      sugCam = false; sugCamMsg = true; const still = r.items.some((i) => i.id === 'camera-missing');
+      $('sug-msg').textContent = still ? 'Windows sigue sin ver la cámara.' : 'Windows ya ve la cámara.'; $('sug-msg').className = still ? 'result' : 'result ok';
+    }
     busyBtn($('s-run'), false, 'Revisar de nuevo');
     const fix = r.items.filter((i) => i.level === 'warn' || i.level === 'bad');
     // avisos que no afectan (no restan salud): van plegados al final para que se vea lo que importa y el «Todo bien»
@@ -2682,11 +2689,11 @@ const drvQuiet = (id) => id === 'nvidia-gpu' || id === 'amd-gpu' || id === 'amd-
   }
   function drvRp(r) {
     if (r.ok) {
-      drvShow(r.id, drvQuiet(r.id) ? 'Punto de restauración creado. Instalando…' : 'Punto de restauración creado. Abriendo el instalador…', null, false);
+      const next = drvQuiet(r.id) ? 'Punto de restauración creado. Instalando…' : 'Punto de restauración creado. Abriendo el instalador…';
+      drvShow(r.id, r.enabled ? ['Protección del sistema activada en C:.', next] : next, null, false);   // si estaba apagada, Vigia la activó sola
       send(drvMode ? { cmd: 'drvLaunch', id: r.id, mode: drvMode } : { cmd: 'drvLaunch', id: r.id });
     }
-    else drvEnd(r.id, r.off ? 'La protección del sistema está apagada en C:. Vigia no instala sin punto de restauración: actívala en Windows (Crear un punto de restauración → Configurar) y vuelve a intentarlo.'
-      : [r.message || 'No se pudo crear el punto de restauración.', 'Sin punto de restauración no se instala.'], true);
+    else drvEnd(r.id, [r.message || 'No se pudo crear el punto de restauración.', 'Sin punto de restauración no se instala.'], true);
   }
   $('dv-check').addEventListener('click', drvStart);
   // Informe en texto: se arma con lo que ya está en pantalla (ya traducido), sin leer nada más.

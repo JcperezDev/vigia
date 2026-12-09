@@ -242,7 +242,7 @@ public static class Toolbox
                     Start("cmd.exe", $"/k title {d.Name} & echo {d.Target.Replace("&", "^&")} & echo. & {d.Target}", null);
                     return new(id, true, $"{d.Name}: se abrió en otra ventana.");
                 case Act when id == "restorepoint":
-                    var r = RestorePoint.Create("Vigia: punto manual");
+                    var r = RestorePoint.CreateEnsuring("Vigia: punto manual");
                     return new(id, r.Ok, r.Message);
             }
             return new(id, false, "No sé abrir esto.");

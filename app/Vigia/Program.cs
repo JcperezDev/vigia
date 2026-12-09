@@ -1969,7 +1969,7 @@ sealed partial class MainForm : Form
                     var drid = UiMessage.Str(msg, "id") ?? "";
                     var drr = await Task.Run(() => Drivers.CreateRestorePoint(drid));
                     if (drr.Ok) Drivers.MarkRestorePoint(drid);
-                    Send("drvRp", new { id = drid, ok = drr.Ok, message = drr.Message, off = drr.Off });
+                    Send("drvRp", new { id = drid, ok = drr.Ok, message = drr.Message, off = drr.Off, enabled = drr.Enabled });
                     break;
                 case "drvLaunch":   // solo con instalador comprobado y punto de restauración de los últimos 30 min
                     var dlid = UiMessage.Str(msg, "id") ?? "";
