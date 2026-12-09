@@ -78,9 +78,11 @@ sealed partial class MainForm
     bool UserSeesWindow => Visible && !_resting && WindowState != FormWindowState.Minimized && Opacity > 0;
 
     /// <summary>
-    /// Versión nueva con Vigia en la bandeja (lo normal tras iniciar Windows): un aviso de Windows, una vez por versión
-    /// y sesión. Con un juego a pantalla completa espera (cada 5 min, como mucho 3 h). No baja nada: tocarlo abre
-    /// Novedades con el botón «Actualizar».
+    /// Versión nueva con Vigia en la bandeja (lo normal tras iniciar Windows): la ventana «Reiniciar para actualizar»,
+    /// igual que la de Bitwarden, una vez por versión y sesión. Con algo a pantalla completa espera (cada 5 min, como
+    /// mucho 3 h): nunca sale encima de un juego. «Reiniciar» hace lo mismo que «Actualizar ahora» (Vigia se cierra,
+    /// el instalador baja la versión, comprueba su firma y la vuelve a abrir); «Más tarde» no hace nada hasta la
+    /// próxima vez que arranque Windows. Antes de que se pulse, no se baja nada.
     /// </summary>
     async Task NotifyUpdateAsync(UpdateInfo u)
     {
@@ -93,10 +95,29 @@ sealed partial class MainForm
             await Task.Delay(TimeSpan.FromMinutes(5));
         }
         if (IsDisposed || _tray is null || UserSeesWindow) return;   // la abrió mientras: ya lo ve en Novedades
-        var l = Tr.Lang(_cfg);
-        _balloonView = null; _balloonUpdate = u;
-        if (Updates.TestTag is null) _tray.ShowBalloonTip(10000, Tr.T("updTitle", l), string.Format(Tr.T("updText", l), u.Latest, u.Current), ToolTipIcon.Info);
-        UiMessage.Note($"actualizaciones: aviso de Windows de la versión {u.Latest}" + (Updates.TestTag is null ? "" : " (prueba: no se enseña)"));
+        UiMessage.Note($"actualizaciones: «Reiniciar para actualizar» de la versión {u.Latest}");
+        var restart = UpdateDialog.Ask(u.Latest!, Tr.Lang(_cfg));
+        UiMessage.Note("actualizaciones: " + (restart ? "pulsó «Reiniciar»" : "pulsó «Más tarde»"));
+        if (restart && !IsDisposed) await RunUpdateAsync(fromDialog: true);
+    }
+
+    /// <summary>«Actualizar ahora» en la ventana y «Reiniciar» en la de «Reiniciar para actualizar»: abre el instalador,
+    /// que espera a que Vigia se cierre, la actualiza y la vuelve a abrir. Si no se puede, lo dice en Vigia.</summary>
+    internal async Task RunUpdateAsync(bool fromDialog = false)
+    {
+        UpdateInfo? fail;
+        if (!Updates.UpdatesAllowed) fail = Updates.DevInfo();   // Vigia Dev (también la prueba con VIGIA_TEST_UPDATE_TAG) no se actualiza
+        else
+        {
+            var (pp, perr) = await Updates.PreparePuenteAsync();
+            if (perr is null && Updates.StartPuente(path: pp)) { _quitting = true; Close(); return; }   // salir de verdad, no a la bandeja
+            fail = (await Updates.CheckAsync()) with { Error = perr ?? "No pude abrir el instalador de Vigia." };
+        }
+        if (IsDisposed) return;
+        if (!fromDialog) { Send("update", fail); return; }
+        // venía de la bandeja: se abre Vigia en Novedades para que se vea qué pasó
+        ShowFromTray();
+        _ = Task.Delay(1200).ContinueWith(_ => { try { if (!IsDisposed) BeginInvoke(() => Send("update", fail with { Open = true })); } catch { } });
     }
     UpdateInfo? _balloonUpdate;
     string? _updNotified;
@@ -387,8 +408,15 @@ static class Tr
         ["revert"] = ["Volver", "Revert", "Voltar", "Revenir", "Zurück"],
         ["noBackup"] = ["No hay ningún cambio que deshacer.", "There's nothing to undo.", "Não há nada para desfazer.", "Rien à annuler.", "Nichts rückgängig zu machen."],
         ["undoQ"] = ["¿Deshacer «{0}» ({1})?", "Undo \"{0}\" ({1})?", "Desfazer \"{0}\" ({1})?", "Annuler « {0} » ({1}) ?", "„{0}“ ({1}) rückgängig machen?"],
-        ["updTitle"] = ["Hay una versión nueva de Vigia", "A new version of Vigia is available", "Há uma versão nova do Vigia", "Une nouvelle version de Vigia est disponible", "Eine neue Version von Vigia ist da"],
-        ["updText"] = ["La {0} ya está lista (tienes la {1}). Toca aquí para actualizar.", "Version {0} is ready (you have {1}). Click here to update.", "A {0} já está pronta (você tem a {1}). Toque aqui para atualizar.", "La {0} est prête (vous avez la {1}). Cliquez ici pour mettre à jour.", "Version {0} ist bereit (du hast {1}). Hier klicken zum Aktualisieren."],
+        // «Reiniciar para actualizar» (UpdateDialog): en inglés, las mismas palabras que la ventana de Bitwarden
+        ["updRestartTitle"] = ["Reiniciar para actualizar", "Restart to update", "Reiniciar para atualizar", "Redémarrer pour mettre à jour", "Neu starten zum Aktualisieren"],
+        ["updRestartText"] = ["La versión {0} está lista para instalar. Debes reiniciar la aplicación para completar la instalación. ¿Quieres reiniciar y actualizar ahora?",
+            "Version {0} is ready to install. You must restart the application to complete the installation. Do you want to restart and update now?",
+            "A versão {0} está pronta para instalar. Você precisa reiniciar o aplicativo para concluir a instalação. Deseja reiniciar e atualizar agora?",
+            "La version {0} est prête à être installée. Tu dois redémarrer l'application pour terminer l'installation. Veux-tu redémarrer et mettre à jour maintenant ?",
+            "Version {0} ist bereit zur Installation. Du musst die Anwendung neu starten, um die Installation abzuschließen. Möchtest du jetzt neu starten und aktualisieren?"],
+        ["updRestart"] = ["Reiniciar", "Restart", "Reiniciar", "Redémarrer", "Neu starten"],
+        ["updLater"] = ["Más tarde", "Later", "Mais tarde", "Plus tard", "Später"],
         ["undone"] = ["Deshecho: {0}.", "Undone: {0}.", "Desfeito: {0}.", "Annulé : {0}.", "Rückgängig gemacht: {0}."],
     };
 }

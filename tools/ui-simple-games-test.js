@@ -105,6 +105,10 @@ const sent = () => ev('window.__sent.splice(0)');
     await emit('simplePlan', plan);
     fs.writeFileSync(path.join(outDir, 'view-simple.txt'), await ev(`document.getElementById('view-simple').innerText`));
     await cdp('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(outDir, 'simple.png'), Buffer.from(r.data, 'base64')));
+    // «¿por qué solo salen estas?»: lo explica debajo de la lista y lleva a Apps de Windows, ya en la pestaña de apps
+    check(await ev(`document.querySelector('.sm-apps .sm-more').textContent.startsWith('Solo salen las que Vigia sabe quitar sin riesgo y tienes instaladas.')`), 'Modo simple: explica por qué solo salen algunas apps');
+    await ev(`document.getElementById('sm-more-go').click()`); await sleep(300);
+    check(await ev(`!document.getElementById('view-apps').hidden && document.querySelector('#ap-tabs [data-tab="apps"]').getAttribute('aria-checked') === 'true'`), '«Apps de Windows» abre Apps en la pestaña de apps');
 
     // ---------- Juegos ----------
     await ev(`document.querySelector('.nav[data-view="games"]').click()`); await sleep(300);

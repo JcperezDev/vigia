@@ -18,7 +18,7 @@ static class Program
         return string.Join(Environment.NewLine, log);
     }
 
-    internal static readonly HashSet<string> ConsoleVerbs = ["--apps-history", "--reportes", "--reportes-prueba", "--diag", "--mon-dump", "--apps-plan", "--apps-raw", "--apps-restore", "--apps-run", "--apps-scan", "--autostart", "--dns-clean", "--drivers-check", "--drivers-get", "--drivers-install", "--drivers-verify", "--backup-restore", "--backups", "--game-set", "--bios", "--bios-leer", "--broker", "--broker-hold", "--cpu-curve", "--crashes", "--display-test", "--drift", "--fortnite", "--games-list", "--fps-probe", "--geo-probe", "--disk-direct", "--health", "--hw-bench", "--hw-dump", "--install-check", "--iso", "--lab", "--leftovers-scan", "--latency-probe", "--msdl-probe", "--net", "--net-game", "--nv-check", "--nv-read", "--opt-status", "--optimize", "--original", "--plans", "--probe", "--procs", "--puente-get", "--rates", "--restore-point", "--rig", "--sec", "--selftest", "--sensor-publish", "--sensor-read", "--sensor-service", "--setup-sensors", "--timer-hold", "--simple-plan", "--simple-run", "--startup", "--startup-offall", "--startup-remove", "--startup-set", "--suggest", "--tools-dump", "--tray-dump", "--tweaks-lab", "--undo-retired", "--usb", "--wallpaper", "--wifi-check",
+    internal static readonly HashSet<string> ConsoleVerbs = ["--apps-history", "--reportes", "--reportes-prueba", "--diag", "--mon-dump", "--apps-plan", "--apps-raw", "--apps-restore", "--apps-run", "--apps-scan", "--autostart", "--dns-clean", "--drivers-check", "--drivers-get", "--drivers-install", "--drivers-verify", "--backup-restore", "--backups", "--game-set", "--bios", "--bios-leer", "--broker", "--broker-hold", "--cpu-curve", "--crashes", "--display-test", "--drift", "--fortnite", "--games-list", "--fps-probe", "--geo-probe", "--disk-direct", "--health", "--hw-bench", "--hw-dump", "--install-check", "--iso", "--lab", "--leftovers-scan", "--latency-probe", "--msdl-probe", "--net", "--net-game", "--nv-check", "--nv-read", "--opt-status", "--optimize", "--original", "--plans", "--probe", "--procs", "--puente-get", "--rates", "--restore-point", "--rig", "--sec", "--selftest", "--sensor-publish", "--sensor-read", "--sensor-service", "--setup-sensors", "--timer-hold", "--simple-plan", "--simple-run", "--startup", "--startup-offall", "--startup-remove", "--startup-set", "--suggest", "--tools-dump", "--tray-dump", "--update-dialog-render", "--tweaks-lab", "--undo-retired", "--usb", "--wallpaper", "--wifi-check",
         "--bench", "--bios-max", "--canal", "--puente-temporal", "--restore-test", "--snap", "--speed"];
 
     [STAThread]
@@ -724,6 +724,12 @@ static class Program
             Console.WriteLine(Reportes.PruebaEnvioAsync().GetAwaiter().GetResult());
             return 0;
         }
+        // «Reiniciar para actualizar» en cada idioma, pintada en un escritorio aparte (no sale en tu pantalla): Vigia.exe --update-dialog-render <carpeta>
+        if (args.Length >= 2 && args[0] == "--update-dialog-render")
+        {
+            ApplicationConfiguration.Initialize();
+            return UpdateDialog.RenderSelfTest(args[1]);
+        }
         // Menú de la bandeja en cada idioma, sin mostrar nada: Vigia.exe --tray-dump salida.txt
         if (args.Length >= 2 && args[0] == "--tray-dump")
         {
@@ -1178,7 +1184,7 @@ sealed partial class MainForm : Form
         if (u.Available && !IsDisposed)
         {
             Send("update", u);
-            _ = NotifyUpdateAsync(u);   // en la bandeja (arranque con Windows): aviso de Windows, como Bitwarden
+            _ = NotifyUpdateAsync(u);   // en la bandeja (arranque con Windows): «Reiniciar para actualizar», como Bitwarden
         }
         return u;
     }
@@ -1799,11 +1805,7 @@ sealed partial class MainForm : Form
                     if (Updates.StartPuente(repair: true, path: rp)) { _quitting = true; Close(); }
                     break;
                 case "updateRun":
-                    if (!Updates.UpdatesAllowed) { Send("update", Updates.DevInfo()); break; }
-                    var (pp, perr) = await Updates.PreparePuenteAsync();
-                    if (perr is not null) { Send("update", (await Updates.CheckAsync()) with { Error = perr }); break; }
-                    if (Updates.StartPuente(path: pp)) { _quitting = true; Close(); }   // salir de verdad, no a la bandeja
-                    else Send("update", (await Updates.CheckAsync()) with { Error = "No pude abrir el instalador de Vigia." });
+                    await RunUpdateAsync();
                     break;
                 case "gamesGet":
                     Send("games", await Task.Run(GamesPayload));

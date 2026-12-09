@@ -1511,6 +1511,8 @@
     if (!quiet) { apShowProt = false; apDraw(); }
   }
   document.querySelectorAll('#ap-tabs button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tab !== apTab) apSetTab(b.dataset.tab); }));
+  // Modo simple: «solo salen algunas» → Apps de Windows, ya en la pestaña de apps (no en Programas)
+  $('sm-more-go').addEventListener('click', () => { goView('apps'); apSetTab('apps', !apData); });
 
   // instalado hace 7 días o menos (fecha que el propio programa guarda en Windows; no todos la guardan)
   const apNew = (a) => !!a.installed && (Date.now() - Date.parse(`${a.installed}T00:00:00`)) / 864e5 <= 7;
